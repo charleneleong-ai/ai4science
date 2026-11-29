@@ -6,7 +6,7 @@
 
 \title{Molecule identification from MS/MS for CASMI 2026:\\ one change per submission, from 0.115 to 0.509}
 \author{Charlene Leong}
-\date{26 November 2026}
+\date{30 November 2026}
 
 \begin{document}
 \maketitle
@@ -49,8 +49,9 @@ the new base, though $+0.005$ is about one molecule and inside the noise. Helios
 cleanly but could not be submitted, because its datasets are not versioned. MIST \texttt{msg\_aug} on its ranks 2--25
 scored 0.486 (not kept), and so did DreaMS in the same slot. A twelfth, goodpjw2008's public 0.509 notebook, adds seven
 upstream layers to the 0.492 pipeline, ending in a tier of 47.7M virtual natural products, and reproduced 0.509: the new
-best and final pick A, $+0.017$, which clears G1 and is just outside the noise; no single layer's share is measured. 39
-submissions were made and all were scored. No calibrated local estimate of the score exists.
+best and final pick A, $+0.017$, which clears G1 and is just outside the noise; no single layer's share is measured. A thirteenth, ozertuu's public 0.511 notebook (the same stack with one
+virtual-tier insertion per molecule, a third rerank scorer and a natural-product family prior), reproduced 0.511:
+$+0.002$, inside the noise, kept but not a pick. 40 submissions were made and all were scored. No calibrated local estimate of the score exists.
 \end{abstract}
 
 \section{Task}
@@ -156,7 +157,7 @@ molecules whose top-1 the forward models change ($\lambda=1$) & 208 \\
 \end{center}
 
 \section{Results}
-Every score is the public leaderboard's. Thirty-nine submissions were made, including one identical
+Every score is the public leaderboard's. Forty submissions were made, including one identical
 re-run; all were scored; none is omitted. One further run, the E006 fork's kernel version 1, failed its
 own GPU preflight and was not submitted (below).
 
@@ -207,6 +208,7 @@ network-fork & the public 0.492 notebook, unchanged (inside the noise) & 0.492 \
 mist-blend & + MIST \texttt{msg\_aug} cosine on ranks 2--25, weight 0.5 (not kept) & 0.486 \\
 dreams-blend & + DreaMS spectrum--tower cosine on ranks 2--25, weight 0.5 (not kept) & 0.486 \\
 virtual-np-fork & the public 0.509 notebook, unchanged & \textbf{0.509} \\
+three-scorer-vt-fork & the public 0.511 notebook, unchanged (inside the noise) & 0.511 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -323,6 +325,15 @@ smoke molecules every layer applied, the rescorer changed 12 lists, the natural-
 and the virtual tier merged with 0 failures. It scored 0.509 (submission 58915817), reproducing the source: $+0.017$
 over 0.492, which clears G1 and is just outside the $\pm0.016$ noise. Promoted and final pick A.
 
+\textbf{The 0.511 fork (three-scorer-vt-fork, 30 November).} ozertuu's public 0.511 notebook, forked with one change,
+\texttt{COMMIT\_MODE = 'smoke'}. Against the virtual-NP fork it changes four things: the virtual tier inserts at most
+one candidate per molecule (\texttt{kmax} 10 to 1), its rerank adds a third scorer (the notebook's own v80-trained
+bundle, weight 0.15), a natural-product family prior (NPF, $\lambda=0.35$) is applied, and E180X is 1.0 rather than
+1.1. Its gate was written before the run: fork509's gate plus NPF applied, which rejects fork509's outputs. Every layer
+applied and the virtual tier merged on 12 smoke molecules with 0 failures. It scored 0.511 (submission 59106726):
+$+0.002$, about one molecule, inside the noise and below G1. Kept, not promoted; four changes at once, so none is
+measured alone.
+
 \textbf{The network fork (network-fork, 18 November).} alex chilton's public 0.492 notebook, forked with one change,
 \texttt{COMMIT\_MODE = 'smoke'}. It is the extlib fork's pipeline plus a test-set molecular-network rerank. Test spectra
 are linked at modified cosine $\ge 0.6$ with $\ge 6$ matched peaks, and each list is reordered by
@@ -425,7 +436,7 @@ its fingerprints reach Tanimoto 0.245 in its own 10{,}226-bit space and 0.180 ma
     $[\mathrm{M{+}H}]^+$ only (v16), popularity weight 0.15 (v8): inside the noise or below it.
 \end{itemize}
 
-\textbf{Next.} The base is now the 0.509 virtual-NP fork. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
+\textbf{Next.} The base is now the 0.509 virtual-NP fork; the 0.511 fork is inside its noise. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
 December 23:59 UTC): pick A is the virtual-NP fork (fork509 v1, 0.509, submission 58915817); pick B is the network
 fork (fork492 v1, 0.492, submission 58506761), which shares none of pick A's seven added layers; the 0.479 dedup fork is
 dropped. Both still need ticking on Kaggle's Submissions page. No leader has published a method; the seed blend closed the same-model

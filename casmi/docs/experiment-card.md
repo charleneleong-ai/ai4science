@@ -1,8 +1,9 @@
 # Experiment card — CASMI 2026 molecule identification
 
 Pattern: [*A generated protein is not a result*](https://rewirebio.io/blog/a-generated-protein-is-not-a-result/),
-applied to a retrieve-and-rank campaign. Status as of 2026-11-26 (AEDT): the current best (0.509, +0.017 over 0.492,
+applied to a retrieve-and-rank campaign. Status as of 2026-11-30 (AEDT): the current best (0.509, +0.017 over 0.492,
 final pick A) is a fork of goodpjw2008's public 0.509 notebook, unchanged except for a smoke commit run, [`notebooks/fork509/fork509.ipynb`](../notebooks/fork509/fork509.ipynb);
+a fork of ozertuu's public 0.511 notebook, [`notebooks/fork511/fork511.ipynb`](../notebooks/fork511/fork511.ipynb), scored 0.511 on 2026-11-30, inside the noise of 0.509 (KEEP, not a pick);
 the base before it (0.492, inside the noise of 0.487, final pick B) is a fork of alex chilton's public 0.492 notebook, unchanged except for a smoke commit run, [`notebooks/fork492/fork492.ipynb`](../notebooks/fork492/fork492.ipynb);
 the base before it (0.487, inside the noise of 0.479) is a fork of Hongbin Gu's public 0.487 notebook, unchanged except for a smoke commit run, [`notebooks/fork487/fork487.ipynb`](../notebooks/fork487/fork487.ipynb);
 the base before it (0.479, inside the noise of 0.477) is an unchanged fork of alex chilton's public 0.479 notebook, [`notebooks/fork479/fork479.ipynb`](../notebooks/fork479/fork479.ipynb);
@@ -40,6 +41,18 @@ before it (0.446), an unchanged fork of the public E006 notebook,
 
 The settings were fixed by the notebook's authors before we ran it; we chose none of them. The layers were chosen
 upstream by their public scores, so the selection is not independent of the score.
+
+## Kept — three-scorer-vt-fork, public MRR@25 0.511 (KEEP, inside the noise of 0.509)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork511` (private), kernel version 1, submission 59106726 (2026-11-30 00:58 AEDT, scored by 07:46 AEDT), commit [`a0a21ca`](https://github.com/charleneleong-ai/ai4science/commit/a0a21ca); reproduces the source's 0.511 |
+| source | [CASMI26 0.511 \| From Peaks to Structures](https://www.kaggle.com/code/ozertuu/casmi26-0-511-from-peaks-to-structures) (ozertuu; 0.511 in its title) |
+| method | the virtual-np-fork stack with four changes: virtual tier `kmax` 10 → 1; a third VT rerank scorer (the notebook's own v80-trained bundle, weight 0.15, beside bgunshui v2 0.125 and ishankarnick x1full 0.375); NPF natural-product family prior (lam 0.35); E180X 1.0 in place of 1.1 |
+| datasets | the same 15 as fork509, plus the kernel source `popwenman/casmi26-scorer-train-v80` |
+| runtime | image `sha256:9a6bcfda6d03b2cd9aa347ee8c1bae62043328ed0f4afe9bda014e4f8bbf9435`, NVIDIA T4, internet off |
+| run evidence | gate `~/casmi-data/gates/gate_fork511.py`, **written before the run**: fork509's gate plus `[npf]` applied (it rejects fork509's outputs). Every layer applied; `VT OVERLAY` `kmax` 1, 12 / 400 molecules, 0 merge failures; 400 rows |
+| reading | +0.002 over 0.509, about one molecule: inside the ±0.016 noise and below G1. Four changes at once, none measured alone. Not a final pick |
 
 ## Kept — network-fork, public MRR@25 0.492 (PROMOTE, inside the noise; final pick B)
 
@@ -326,7 +339,7 @@ fragment check has none.
 
 ## Budget — every attempt in the denominator
 
-- **39 submissions, 39 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
+- **40 submissions, 40 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
   to measure noise (0.353 vs 0.356); every one is in the
   [score table](https://github.com/charleneleong-ai/ai4science/pull/80), including those not kept
   (0.049, 0.254, 0.345, 0.346), plus v18 (0.353, within noise), v19 (0.356, kept), v20 (0.354) and v21 (0.333) in
@@ -344,7 +357,8 @@ fragment check has none.
   58506761, kernel version 1, promoted, final pick B). One from the network fork plus MIST: mist-blend (0.486, 58539986,
   `charyeezy/casmi-fork492m` kernel version 1, discarded). One from the network fork plus DreaMS: dreams-blend (0.486,
   58580239, `charyeezy/casmi-fork492d` kernel version 1, discarded). One from the 0.509 notebook: virtual-np-fork (0.509,
-  58915817, kernel version 1, promoted, final pick A).
+  58915817, kernel version 1, promoted, final pick A). One from the 0.511 notebook: three-scorer-vt-fork (0.511,
+  59106726, kernel version 1, kept within the noise).
 - **One commit run Kaggle refused to accept as a submission:** fork495h, Heliosli's public "0.495" notebook
   unchanged (kernel version 1, 2026-11-17). Its commit run passed, with every base stage and overlay done, but
   `CreateCodeSubmission` returned `FAILED_PRECONDITION`: "Your Notebook uses non-versioned datasets", naming all seven
@@ -355,7 +369,7 @@ fragment check has none.
 - **Two measurement kernels, not submissions:** the ranker training set (2000 held-out train
   molecules, 3 h 37 min) and the second-pass recall probe (300 molecules, 35 min; v1 replaced before
   it finished because an empty mass window would have crashed it).
-- **18 notebook versions of our own pipeline run on Kaggle,** plus 2 of the 0.421 fork, 3 of the E006 fork, 1 of the 0.451 notebook, 1 of the 0.456 notebook, 1 of the version-26 notebook, 1 of the 0.466 neural re-rank notebook, 2 of the 0.477 notebook, 2 of the 0.479 notebook, 3 of the 0.487 notebook, 1 of the 0.492 notebook, 1 of the 0.509 notebook and 1 of Heliosli's notebook (not submittable); of our own pipeline's, the 3 not submitted were setup or reproducibility runs
+- **18 notebook versions of our own pipeline run on Kaggle,** plus 2 of the 0.421 fork, 3 of the E006 fork, 1 of the 0.451 notebook, 1 of the 0.456 notebook, 1 of the version-26 notebook, 1 of the 0.466 neural re-rank notebook, 2 of the 0.477 notebook, 2 of the 0.479 notebook, 3 of the 0.487 notebook, 1 of the 0.492 notebook, 1 of the 0.509 notebook, 1 of the 0.511 notebook and 1 of Heliosli's notebook (not submittable); of our own pipeline's, the 3 not submitted were setup or reproducibility runs
   (a missing RDKit wheel, a push-from-repo check). The E006 fork's version 1 ran on the CPU image
   its source's metadata names, failed the notebook's GPU preflight and was not submitted.
 - **Three spectrum-model retrains** on the shared A100 (seeds 20261101–3, about 4 h 20 min in all, plus a smoke
@@ -399,6 +413,8 @@ fragment check has none.
 | the network fork's settings (cosine 0.6, ≥ 6 peaks, LAM 0.35) | by its authors; LAM chosen upstream as the best of five public scores | not ours; scored 0.492 upstream and reproduced at 0.492 |
 | the virtual-NP fork's settings (seven layers, APRIOR lam 0.5, E180X 1.1, virtual tier rank-1 margin +1.5) | by their authors; each layer kept upstream on a public score (0.498 → 0.501 → 0.505 → 0.509) | not ours; scored 0.509 upstream and reproduced at 0.509 |
 | fork509 gate: layers' `"status": "applied"` lines in place of `commit dry run ok`; the P5 tail's smoke-only assertion tolerated when its audit shows a 12-molecule commit-mode rerun, 0 errors and a passed self-test | **after** its commit run (2026-11-26) | post hoc: the first version required lines printed only in a `'fast'` commit, and the P5 assertion fails in any smoke commit (12 of 400 molecules rerun); everything else unchanged, and it still rejects fork492d's outputs |
+| the 0.511 fork's settings (VT `kmax` 1, third scorer at 0.15, NPF lam 0.35, E180X 1.0) | by its author, before we ran it | not ours; reproduced at 0.511 |
+| fork511 gate: fork509's gate plus `[npf]` applied | **before** its commit run (2026-11-29) | pre-registered; rejects fork509's outputs |
 | fork495h gate: base checked on this notebook's own stage lines | **after** its commit run (2026-11-17) | the first gate's needles were the older log's wording; not scored, so no score depends on it |
 | isomer reranker for v2: `V8 = 'BOTH'`, `RR8_ALPHA = 0.20` | **before** its run (2026-11-13) | one change per submission; small weight chosen so it can only reorder same-formula isomers; 0.487, no change; v3 lowers it to 0.15 (fixed before its run): 0.487, no change; closed |
 | MIST `msg_aug` gate: mean Tanimoto ≥ 0.40 on the 50 FRIGID molecules | **before** the run (2026-11-01) | pre-registered; 0.385 fails it, so no FRIGID decode was run |

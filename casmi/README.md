@@ -26,6 +26,11 @@ in the [notebook README](notebooks/fork509/README.md#gate-revised-after-the-run)
 (0.492, submission 58506761), which shares none of the seven layers. Both still need ticking on Kaggle's Submissions
 page; the CLI cannot select them.
 
+On 2026-11-30 ozertuu's public 0.511 notebook, forked as [`casmi-fork511`](notebooks/fork511), scored **0.511**
+(submission 59106726). It is the same stack with the virtual tier limited to one insertion per molecule, a third
+rerank scorer, an NPF natural-product family prior and E180X 1.0. Its +0.002 is about one molecule, inside the noise
+and below G1, so it is a KEEP and the picks are unchanged.
+
 Before it, **0.492** (2026-11-18: alex chilton's public 0.492 notebook run as our private kernel
 [`casmi-fork492`](notebooks/fork492), unchanged except for a smoke commit run). It is the 0.487 pipeline below plus
 a test-set molecular-network rerank: test spectra with modified cosine ≥ 0.6 on ≥ 6 matched peaks are linked, and each
