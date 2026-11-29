@@ -1,19 +1,21 @@
 ## Highlights
-**Status 2026-11-19 (AEDT):** best **0.492** (network-fork), from 0.115 at the first submission. It is alex chilton's
-public 0.492 notebook run as our private kernel, unchanged except for a smoke commit run: the 0.487 extlib pipeline
-plus a test-set molecular-network rerank (N-1c). Test spectra with modified cosine ≥ 0.6 on ≥ 6 matched peaks are
-linked, and each list is reordered by z(−log rank) + 0.35 × z(neighbour score). It reproduces the source's 0.492.
-Its +0.005 over 0.487 is about one molecule of the ~124-molecule public split, inside the ±0.016 between submissions
-and not strictly above G1, so it is the new base (PROMOTE), not a measured gain. Upstream, the network weight was
-swept over five values (0.487–0.492) and 0.35 was the best. 38 submissions scored. The latest two, MIST `msg_aug`
-(mist-blend) and DreaMS (dreams-blend) on ranks 2–25 of the network fork (2026-11-19), both scored 0.486, −0.006:
-discarded. Heliosli's public notebook
-(fork495h) ran clean but cannot be submitted: Kaggle refuses code submissions with non-versioned datasets. The
-leaderboard top is 0.549 (2026-11-17). **Final picks: A = fork492 v1 (0.492), B = fork479 v1 (0.479).**
+**Status 2026-11-26 (AEDT):** best **0.509** (virtual-np-fork), from 0.115 at the first submission. It is goodpjw2008's
+public 0.509 notebook (ishankarnick's 47.7M virtual natural-product tier with E180X 1.1) run as our private kernel,
+unchanged except for a smoke commit run: the 0.492 network pipeline plus seven upstream layers (GNPS extlib, a
+fragment rescorer on ranks 3–25 and an Engine 1 rerun tail; an adduct-pattern prior and leader checks; the rescorer
+after the tail; a natural-product classifier prior; E180X 1.1, which sends `enveda-180`-only non-natural products to
+the end of each list; and the virtual tier, merged with margins). It reproduces the source's 0.509. Its +0.017 over
+0.492 clears G1 and is just outside the ±0.016 between submissions, so PROMOTE; it is the sum of seven layers, so no
+layer's share is measured by us. Its gate was revised after the commit run (post hoc). 39 submissions scored. MIST
+`msg_aug` (mist-blend) and DreaMS (dreams-blend) on ranks 2–25 of the network fork (2026-11-19) both scored 0.486,
+−0.006: discarded. Heliosli's public notebook (fork495h) ran clean but cannot be submitted: Kaggle refuses code
+submissions with non-versioned datasets. The leaderboard top is 0.562 (2026-11-25). **Final picks: A = fork509 v1
+(0.509), B = fork492 v1 (0.492).**
 
 | | public MRR@25 | submission |
 |---|---|---|
-| current best (inside the noise of 0.487) | **0.492** | network-fork |
+| current best (+0.017 over 0.492) | **0.509** | virtual-np-fork |
+| network fork (inside the noise of 0.487) | 0.492 | network-fork |
 | extlib fork (inside the noise of 0.479) | 0.487 | extlib-fork |
 | dedup fork (inside the noise of 0.477) | 0.479 | dedup-fork |
 | merged fork | 0.477 | merged-fork |
@@ -32,7 +34,9 @@ leaderboard top is 0.549 (2026-11-17). **Final picks: A = fork492 v1 (0.492), B 
 - **The public lineage still moves the line:** the 0.487 extlib notebook (two neural scorers, mass prior,
   documentation prior, 324,884 external library spectra) reproduced at 0.487 (extlib-fork), +0.008 over 0.479, and
   the 0.492 network notebook (a test-set molecular-network rerank on top) reproduced at 0.492 (network-fork); each
-  step is inside the noise, but the public line rose 0.477 → 0.492 in eighteen days.
+  of those steps is inside the noise. The 0.509 virtual-NP notebook (seven more upstream layers) reproduced at 0.509
+  (virtual-np-fork), +0.017, the first rebase outside the noise since merged-fork; the public line rose 0.477 → 0.509
+  in twenty-six days.
 - **More copies of the same neural scorer hurt:** averaging the public spectrum model with three retrains of it
   (same recipe, new seeds) on ranks 2–25 lost 0.016 (seed-blend, 0.463). The seeds rank like the public model
   (Spearman 0.91–0.93) and two of three validate lower (0.481, 0.487, 0.465 against 0.484).
@@ -74,9 +78,10 @@ leaderboard top is 0.549 (2026-11-17). **Final picks: A = fork492 v1 (0.492), B 
 | 2026-11-12 | extlib-fork | the public 0.487 notebook (Gold Apex V22 + 80-epoch scorer ensemble + external spectral libraries), unchanged; inside the noise | 0.487 |
 | 2026-11-13 | isomer-rerank | extlib-fork + learned isomer reranker (`RR8_ALPHA = 0.20`); no change, discarded | 0.487 |
 | 2026-11-13 | rerank-alpha015 | isomer-rerank with `RR8_ALPHA = 0.15`; no change, discarded | 0.487 |
-| 2026-11-18 | network-fork | the public 0.492 notebook (extlib pipeline + test-set network rerank at LAM 0.35), unchanged; inside the noise | **0.492** |
+| 2026-11-18 | network-fork | the public 0.492 notebook (extlib pipeline + test-set network rerank at LAM 0.35), unchanged; inside the noise | 0.492 |
 | 2026-11-19 | mist-blend | network-fork + MIST `msg_aug` fingerprint cosine blended 0.5 into ranks 2–25; discarded | 0.486 |
 | 2026-11-19 | dreams-blend | network-fork + DreaMS spectrum–tower cosine blended 0.5 into ranks 2–25; discarded | 0.486 |
+| 2026-11-26 | virtual-np-fork | the public 0.509 notebook (network pipeline + seven layers, ending in a 47.7M virtual natural-product tier), unchanged; +0.017 | **0.509** |
 
 ## Task
 [CASMI 2026](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra): rank
@@ -86,10 +91,26 @@ visible.
 
 ## Approach
 The current best is a fork of the public notebook
-[CASMI26 0.492 | What Moved the Board: 59 Arms](https://www.kaggle.com/code/alexchilton/casmi26-0-492-what-moved-the-board-59-arms)
-(alex chilton, running Rogers Johnson's *casmi26-l4-lam035* unchanged),
-[`notebooks/fork492/fork492.ipynb`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork492/fork492.ipynb),
-unchanged except `COMMIT_MODE = 'smoke'`. It is the 0.487 extlib notebook
+[Enveda CASMI | Virtual NP + E180X 1.1 | LB 0.509](https://www.kaggle.com/code/goodpjw2008/enveda-casmi-virtual-np-e180x-1-1-lb-0-509)
+(goodpjw2008; ishankarnick's
+[CASMI26 LB 0.509 | 47.7M Virtual Natural Products](https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-509-47-7m-virtual-natural-products)
+with E180X 1.1 in place of 1.0),
+[`notebooks/fork509/fork509.ipynb`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork509/fork509.ipynb),
+unchanged except `COMMIT_MODE = 'smoke'`. It is the 0.492 network notebook plus seven upstream layers:
+- taeyangg4's GNPS external library, FR 3–25 fragment rescorer and P5 tail (an Engine 1 rerun);
+- goodpjw2008's APRIOR adduct-pattern prior (LightGBM, ranks 2–25) and UNIQ 1.1 leader checks;
+- omerfarukmerey's FR after P5;
+- kozykappa's NPX natural-product classifier prior, which may change rank 1;
+- E180X 1.1: structures found only in the synthetic `enveda-180` library, and not natural products, go to the end of
+  each list;
+- ishankarnick's tier of 47.7M virtual natural products (one-step derivatives of the 710k candidate pool), merged with
+  margins; rank 1 needs +1.5.
+
+The source's own public ablations run 0.498 (APRIOR + UNIQ) → 0.501 (FR after P5) → 0.505 (NPX) → 0.509 (virtual tier).
+
+Underneath, the 0.492 network notebook
+([`fork492`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork492)) is the
+0.487 extlib notebook
 ([`fork487`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork487)) plus one
 cell, N-1c, run before the external-library overlay. Test spectra are linked when their modified cosine is ≥ 0.6 on
 ≥ 6 matched peaks. Each of a molecule's top 25 candidates gains w⁴ × Tanimoto to its linked neighbours' top 5. The
@@ -134,6 +155,7 @@ Generated by `casmi wandb-sync`.
 | documentation prior + leader pin + InChIKey14 dedup on ranks 2–25 (merged-fork → dedup-fork) | +0.002, inside the noise |
 | Gold Apex V22 + scorer ensemble + external-library promotion (dedup-fork → extlib-fork) | +0.008, inside the noise |
 | test-set molecular-network rerank at LAM 0.35 (extlib-fork → network-fork) | +0.005, inside the noise |
+| seven upstream layers ending in a 47.7M virtual natural-product tier (network-fork → virtual-np-fork) | +0.017, the layers' shares not measured by us |
 | FPNet in place of fragment explainability | +0.115 |
 | popularity shortlist instead of nearest-mass cut | +0.086 |
 | GLACIER beside ICEBERG | +0.028 |
@@ -179,6 +201,24 @@ Generated by `casmi wandb-sync`.
   off when the best library match is below 0.9. On 2,138 timsTOF train spectra the true structure sits at median
   −1.9 ppm, 99.3% inside the band; on the 12 smoke lists 59 of 288 rank 2–25 candidates fall outside it and the rank-1
   rule moved none. V22's other changes (scorer blend, prior weights, LOTUS backfill) were not tried.
+- The virtual-NP fork (virtual-np-fork, 2026-11-26, 0.509 against 0.492): goodpjw2008's public notebook, which scored
+  0.509 on its author's account (submission 58838097), forked with one change, `COMMIT_MODE = 'smoke'`
+  ([`fork509`](../../../notebooks/fork509), commit [`2db4d87`](https://github.com/charleneleong-ai/ai4science/commit/2db4d87)).
+  We had meant to fork the same author's 0.501 notebook, but it had been updated in place to 0.509 and its slug renamed.
+  - **Gate, revised after the run:** `gate_fork509.py` failed its first version on two counts. The layers'
+    `commit dry run ok` lines are printed only in a `'fast'` commit; in smoke they run for real and print
+    `"status": "applied"`, which the revision requires instead. The P5 tail asserts that Engine 1 reran every
+    submission molecule, which fails in any smoke commit (12 of 400 are rerun), so the cell keeps its input. The
+    revision tolerates only that assertion, and only when the audit shows a 12-molecule commit-mode rerun, 0 errors and
+    a passed self-test. Everything else is unchanged, and it still rejects fork492d's outputs. It is post hoc.
+  - **Commit-run evidence, on the 12 smoke molecules:** FR 3–25 changed 12 lists; APRIOR applied (lam 0.5), 12 lists
+    changed, rank 1 in none; UNIQ 1.1 applied; NPX applied (holdout AUC 0.9999), 10 lists changed; E180X 1.1 applied;
+    the virtual tier touched 12 / 400 molecules, 0 merge failures, 12 changed; the external library loaded 322,624
+    references, 0 matches.
+  - **Result:** submission 58915817 reproduced 0.509, +0.017 over 0.492: clears G1, just outside the ±0.016 noise.
+    The seven layers were chosen upstream by public scores, so the selection is not independent of the score, and
+    whether the P5 tail ran in the scoring rerun is not visible (a failure would leave its input, so the score would
+    be lower, not broken; 0.509 matching the source suggests it ran).
 - The network fork (network-fork, 2026-11-18, 0.492 against 0.487): alex chilton's public notebook, which scored 0.492
   on its author's account (submission 58380172), forked with one change, `COMMIT_MODE = 'smoke'`, because in `'fast'`
   the commit run skips the pipeline and leaves nothing to gate. The gate `gate_fork492.py` ran fork487's gate, then
@@ -251,10 +291,10 @@ Generated by `casmi wandb-sync`.
   are a property of the visible test (train examples), not the hidden test the leaderboard scores.
 
 ## Next
-The base is now the 0.492 network fork. **Final picks** (two, by 2026-12-14 23:59 UTC):
-- **pick A: fork492 v1** (0.492, submission 58506761), replacing the extlib fork;
-- **pick B: fork479 v1**, the dedup fork (0.479, submission 57867559), a different line, so the two picks share
-  neither the external-library promotion nor the network rerank.
+The base is now the 0.509 virtual-NP fork. **Final picks** (two, by 2026-12-14 23:59 UTC):
+- **pick A: fork509 v1** (0.509, submission 58915817), replacing the network fork;
+- **pick B: fork492 v1**, the network fork (0.492, submission 58506761), which shares none of the seven layers that
+  pick A adds. The dedup fork (fork479 v1, 0.479) is dropped as pick B.
 
 Both still need ticking on Kaggle's Submissions page; the CLI cannot select them. The extlib
 fork's learned isomer reranker scored 0.487 at weights 0.20 and 0.15, so that line is closed. MIST `msg_aug` on
@@ -276,5 +316,5 @@ per comparison. Before the 0.477 fork, the base was the 0.465 data fork. Single 
 engine-2 weight 0.8 lost 0.009, forward models already at 1.0, a neural re-rank at weight 0.50 lost 0.021), and the
 de novo route failed offline. The public
 lineage has gained +0.044 in a week (0.421 → 0.465), so a daily check of new public notebooks, forking any credible
-improvement that reproduces, is the cheapest lever left. The leaderboard top is 0.549 (2026-11-17). A fork costs about
+improvement that reproduces, is the cheapest lever left. The leaderboard top is 0.562 (2026-11-25). A fork costs about
 2.5–3 GPU hours of the weekly 30 h quota, including the scoring rerun.

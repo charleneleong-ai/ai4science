@@ -6,16 +6,32 @@ up to 25 ranked SMILES per test molecule, scored by MRR@25 on the InChIKey conne
 It is a code competition — a notebook, internet off — so every model and database is attached as a
 Kaggle dataset.
 
-**Best: 0.492** (2026-11-18: alex chilton's public 0.492 notebook run as our private kernel
+**Best: 0.509** (2026-11-26: goodpjw2008's public 0.509 notebook run as our private kernel
+[`casmi-fork509`](notebooks/fork509), unchanged except for a smoke commit run). It is the 0.492 pipeline below plus
+seven upstream layers:
+
+- taeyangg4's GNPS external library, fragment rescorer on ranks 3–25 and P5 tail;
+- an adduct-pattern prior (APRIOR) and leader checks (UNIQ 1.1), both goodpjw2008's;
+- the fragment rescorer re-run after P5, omerfarukmerey's;
+- a natural-product classifier prior (NPX), kozykappa's;
+- E180X 1.1, which sends structures found only in the synthetic `enveda-180` library to the end of each list;
+- ishankarnick's 47.7M virtual natural-product tier.
+
+It reproduces the source's 0.509. Its +0.017 over 0.492 clears gate G1 and is just outside the ±0.016 between
+submissions (PROMOTE). That gain is the sum of seven layers, so no one layer's share is measured. Its run gate was
+revised after the run, to tolerate one P5-tail assertion that only fails in a smoke commit. That revision is declared
+in the [notebook README](notebooks/fork509/README.md#gate-revised-after-the-run).
+
+**Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork509 v1 (0.509, submission 58915817). Pick B is fork492 v1
+(0.492, submission 58506761), which shares none of the seven layers. Both still need ticking on Kaggle's Submissions
+page; the CLI cannot select them.
+
+Before it, **0.492** (2026-11-18: alex chilton's public 0.492 notebook run as our private kernel
 [`casmi-fork492`](notebooks/fork492), unchanged except for a smoke commit run). It is the 0.487 pipeline below plus
 a test-set molecular-network rerank: test spectra with modified cosine ≥ 0.6 on ≥ 6 matched peaks are linked, and each
-list is reordered by z(−log rank) + 0.35 × z(neighbour score). It reproduces the source's 0.492. Its +0.005 over
-0.487 is about one molecule, inside the ±0.016 between submissions and not strictly above gate G1, so it is the new
-base (PROMOTE), not a measured gain. The network weight 0.35 was the best of five tried upstream (0.487–0.492).
-
-**Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork492 v1 (0.492, submission 58506761). Pick B is the dedup
-fork, fork479 v1 (0.479, submission 57867559), a different line that shares neither the external-library promotion nor
-the network rerank. Both still need ticking on Kaggle's Submissions page; the CLI cannot select them.
+list is reordered by z(−log rank) + 0.35 × z(neighbour score). Its +0.005 over 0.487 is about one molecule, inside the
+±0.016 between submissions, so it was promoted as the base, not as a measured gain. Until 2026-11-26 the picks were
+fork492 v1 and the dedup fork fork479 v1 (0.479, submission 57867559).
 
 Heliosli's public notebook, forked as [`fork495h`](notebooks/fork495h), ran clean but cannot be submitted: Kaggle
 refuses code submissions that use non-versioned datasets, and all seven of its own datasets are. Its title's 0.495
@@ -51,7 +67,7 @@ The 0.465 pipeline is dmitriigluzdov's public notebook, version 26 ([`fork464`](
 GLACIER proxies kept where ICEBERG scores exist, joint ICEBERG+GLACIER re-ordering, fold-safe FPNets in the PubChem
 channel and a candidate-aware rank-1 PubChem promotion. The E006 lineage before it is
 [`fork446`](notebooks/fork446) (0.446). Our own pipeline's best is
-0.356 (v19, 2026-10-12). The top of the leaderboard is 0.549 (2026-11-17). The first submission scored 0.115 against a local estimate of 0.664; that estimate was
+0.356 (v19, 2026-10-12). The top of the leaderboard is 0.562 (2026-11-25). The first submission scored 0.115 against a local estimate of 0.664; that estimate was
 retracted, and since then only the leaderboard is trusted. The full history, one change per
 submission, is in [PR #80](https://github.com/charleneleong-ai/ai4science/pull/80) and the
 [spike writeup](docs/2026-10-07-casmi-spike.md).
