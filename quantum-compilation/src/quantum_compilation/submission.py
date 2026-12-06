@@ -148,24 +148,27 @@ class Op:
 
     @staticmethod
     def condition_sources(ops: list[Op], stop: int) -> dict[int, frozenset[int]]:
-        """For every `PUSH_CONDITION` before `stop`, the `HMR` ops (by index) whose outcomes its bit
-        depends on, through any chain of classical `BIT_*` combinations and enclosing conditions."""
+        """For every `PUSH_CONDITION` and every gated quantum op before `stop`, the `HMR` ops (by
+        index) whose outcomes gate it, through any chain of classical `BIT_*` combinations and
+        enclosing conditions."""
         sources: dict[str, frozenset[int]] = {}
         enclosing: list[str] = []  # condition bits of the open blocks
         found: dict[int, frozenset[int]] = {}
         for i, op in enumerate(ops[:stop]):
+            conditions = [*enclosing, *filter(None, [op.condition_bit])]
+            gate = frozenset().union(*(sources.get(b, frozenset()) for b in conditions))
             if op.name == "PUSH_CONDITION":
-                found[i] = sources.get(op.condition_bit, frozenset())
+                found[i] = gate
                 enclosing.append(op.condition_bit)
             elif op.name == "POP_CONDITION":
                 enclosing.pop()
             elif op.bits_written:
-                conditions = [*enclosing, *filter(None, [op.condition_bit])]
-                gate = frozenset().union(*(sources.get(b, frozenset()) for b in conditions))
                 fresh = frozenset({i}) if op.name == "HMR" else frozenset()
                 keeps_old = bool(conditions) or op.name == "BIT_INVERT"
                 for bit in op.bits_written:
                     sources[bit] = fresh | gate | (sources.get(bit, frozenset()) if keeps_old else frozenset())
+            elif conditions:
+                found[i] = gate
         return found
 
     @staticmethod

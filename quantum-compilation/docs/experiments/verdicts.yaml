@@ -649,3 +649,27 @@ experiments:
       the same 14 work qubits; whether loop B's conditioned fixups can be avoided.
     verdict: KEEP
     pr: 105
+  - name: r11-invsqrt-19ac-uncompute-budget
+    date: 2026-12-06
+    baseline: 19ac00a3612d, Q 36, 1,433.25 Toffolis per shot, cost 60,127.8 (r10)
+    gate: the same as r10, a 1.6-1.9% invsqrt cut
+    result: >-
+      **No lever in this design reaches the gold line: its forward adders are trimmed to the
+      precision edge, and its uncompute excess pays for the 36th qubit.** The generator's own
+      description (Syed Asad Ali's 12-bit root and 25-bit divider, read from the Apache-2.0
+      dataset, not run) matches the decoded adder chain: normalisation, a growing root recurrence,
+      two truncated divisions, a higher-order stage and a 15 x 8-bit main divider, all firing on
+      every shot (621.5 per shot). scripts/invsqrt_uncompute_budget.py rewinds the uncompute
+      against it: 705.8 per shot, a mirror except the main divider (198.5 against 163.5) and the
+      root-and-divisions chain (361.1 against 317.0). 426 of the uncompute's 1,032 static
+      Toffolis are classically conditioned (179 on one outcome, 247 on several) and fire about a
+      third of the time -- the deferred phase repair that measures intermediates out instead of
+      holding them. One qubit is worth about 46 Toffolis here, so replacing the ~80 of repair by a
+      mirror at one more qubit nets about +0.03. Also found: Ertugrul Ozer's SOTA Apex v78
+      (33.62520) carries a chemistry part f39f4d3b at 244,258,992, 0.017% below ours (+0.002);
+      maoxin123 posted a 3,224-CCX chemistry loader the same day, not yet priced.
+      Not established: whether an algorithm other than root-then-divide (a table seed with a
+      Newton or series step, at this qubit count) beats 1,433 Toffolis; the earlier 62-qubit
+      redesign model (r7) priced that family well above this one.
+    verdict: DISCARD
+    pr: 105
