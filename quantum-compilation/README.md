@@ -15,7 +15,7 @@ This is the `ai4science` thesis with the two halves handed over pre-separated �
 verifier that cannot be gamed, and an unbounded generator space. The only question is how
 well the search loop around it is built.
 
-## Status — 2026-11-19
+## Status — 2026-12-06
 
 **We are at the public frontier, by assembly rather than by compression.** Our own compression
 attempt, an invsqrt lookup redesign, is closed (verdict `r7`,
@@ -28,10 +28,20 @@ rank candidates without spending submissions.
 
 | | |
 | --- | --- |
-| Best submitted score | **28.18862** — an assembly of public Apache-2.0 parts, not our own circuits (submission `58528892`, local verifier 28.23174; the 1,527 ppm gap is one failed `dqi` shot) |
-| Our rank | **575–588 of 3,355** — 14 teams share the exact score ([`leaderboard-2026-11-19.json`](docs/experiments/leaderboard-2026-11-19.json), 00:16 UTC) |
-| Leader | **31.620** — ×1.12 on score |
-| Gold line (rank 16) / median | **28.824** (×1.023 away) / **25.151** |
+| Best submitted score | **33.62311** — an assembly of public Apache-2.0 parts, not our own circuits (submission `59416167`, local verifier 33.62297; a clean `dqi` draw) |
+| Our rank | **806–808 of 4,274** — 3 teams share the exact score ([`leaderboard-2026-12-06.json`](docs/experiments/leaderboard-2026-12-06.json), 01:41 UTC) |
+| Leader | **35.361** — ×1.052 on score |
+| Gold line (rank 16) / rank 100 | **33.842** (×1.007 away) / **33.627** |
+
+**2026-12-06 — submitted v7b: leaderboard 33.62311 (×1.012 over v6, ×1.193 over v4).** The public
+parts market moved +19% in two weeks and is now flat: the cheapest Apache-2.0 part per task blends to
+33.62318 ([`scripts/parts_frontier.py`](scripts/parts_frontier.py)), and the board's ranks 200–800 sit
+within 0.0003 of it. v7b: invsqrt `19ac00a3612d` (Q 36, ratio 34.54), dqi `3bfc0146d522` (80.12),
+chemistry `7961b0d6d9ae` (HW-32, 13.74); provenance in
+[`59416167-parts.yaml`](docs/experiments/59416167-parts.yaml). On the way, v5 scored 28.23775
+(clean dqi draw, submitted 11 days late) and v6 33.22026: its dqi file `dbb2ada3a4da` loses two
+shots on the board's draw, matching the two-shot draw in a 24-draw probe (0 / 1 / 2 failures in
+14 / 9 / 1 draws), so v7b swapped it. Ranks above about 800 now need circuits nobody has published.
 
 **2026-11-19 — submitted v4: leaderboard 28.18862 (×1.111 over v3).** The public frontier moved
 +11% in a week. Cheapest Apache-2.0 file per task from the parts dataset (v136): invsqrt `d0227f3c`
