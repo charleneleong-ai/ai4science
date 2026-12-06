@@ -17,6 +17,9 @@ interchangeable here. The verifiers decided everything.
 | fold novelty (FoldSeek + TM-align) | predicted the one **real-world novelty failure** correctly — a β-sandwich matching CATH 2.60.40 at TM 0.893 |
 | PROPKA pKa prediction | the engineered histidines from first-principles reasoning were **all dead** (pKa 3.1–5.7 against a 6.0–7.4 window) |
 | [sampling depth](docs/sampling-depth.md) (20 diffusion samples, not 3) | **two of the four switch positions have no determined pKa** — His21 and His35 span 4.3 and 5.7 pH units across structures the folding model scores equally, and three samples hid it |
+| [second pKa method](scripts/pka_second_opinion.py) (pKAI, a graph net, vs PROPKA) | the two **disagree on 23 of 62** design-positions, pKAI reading systematically **+0.76** higher — re-running one empirical scheme on more structures measures structural spread, not method bias |
+| [bound-vs-free coupling](scripts/pka_binding_coupling.py) (Δ = pKa(complex) − pKa(free)) | **the whole top tier's basis does nothing.** His67 and His70 are uncoupled on **all 25 samples** (Δ −0.09, −0.05): they titrate inside the window, and that cancels between bound and free states. His21 and His35, which depth rejected, are the most coupled. Only **His72** survives all three checks, in two designs |
+| [cross-model, second run](docs/cross-model-chai1.md) (Chai-1 vs Boltz-2, 40 complexes) | the within-tier ordering has **no independent support** — Spearman **+0.046** on mouse retention, and the free_1 pair inverts from worst-two to best-two. The ~2× affinity claim for that pair is withdrawn; the trimer interface artefact, by contrast, reproduced |
 
 Every one of those passed the checks that preceded it. None would have been caught by a
 generator, and none by eyeballing a confidence score.
@@ -118,7 +121,13 @@ and are driven by [`scripts/`](scripts); nothing in the package imports them.
 
 ## Honest status
 
-*Status as of 2026-10-11.* Two submissions scored, 15 designs, 14 novelty passes, one 4/4.
+*Status as of 2026-10-14.* Two submissions scored, 15 designs, 14 novelty passes, one 4/4.
+A third, [`submission/tnf_submission_v8.csv`](submission/tnf_submission_v8.csv), is in at the
+20-design cap and unscored. Twenty diffusion samples per design rather than three changed what
+it contains: His21 and His35 turned out to have no determined pKa, which cost two rows, and one
+design the flag gate had rejected on a single bad sample turned out to be sound and was added
+back. See [`docs/sampling-depth.md`](docs/sampling-depth.md); evidence in
+[`docs/submission-v8-evidence.csv`](docs/submission-v8-evidence.csv).
 No design here is a validated binder. Interface confidence is **model-dependent and
 unresolved**: Boltz-2 and BoltzGen's folding step disagree by 2–3× on identical structures, and
 AF2 disagrees with both. A generated protein is a candidate, not a result — see
