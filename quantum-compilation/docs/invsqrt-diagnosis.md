@@ -275,3 +275,37 @@ cannot reach 25.1x and is closed;** the remaining levers are dqi and dfthcsos.
   or coefficients tuned per segment); so the model's reference is a twin, not the circuit.
 - The model's qubit count beyond the lookup peak is calibrated, not derived from a layout.
 - Whether mikelou1's 25.1x is real; it is a forum claim with no method.
+
+## 19ac00a3612d, the 36-qubit frontier (2026-12-06)
+
+The public line has moved to a different design: Syed Asad Ali's generator (a 12-bit square root
+with a 25-bit divider workspace), the family-C plan of Team ThemBones, maoxin123's 36-qubit layout,
+and a run of gate-level repairs. `19ac00a3612d` costs Q 36 × C 1,670.22 = 60,127.8 (verdicts
+`r10` and `r11`). The input register is normalised and rewritten in place; 14 qubits are work.
+
+[`scripts/invsqrt_uncompute_budget.py`](../scripts/invsqrt_uncompute_budget.py) fingerprints every
+qubit across 4,125 inputs, matches each uncompute step to the forward point it has rewound to, and
+sets the Toffolis per shot spent between landmarks against the forward pass:
+
+| forward stage (instructions) | forward | uncompute |
+| --- | ---: | ---: |
+| normalisation (23–904) | 46.0 | 51.5 |
+| square root and two truncated divisions (904–5,690) | 317.0 | 361.1 |
+| higher-order stage (5,690–6,957) | 95.0 | 94.7 |
+| main divider, 15 × 8-bit adds, and kick set-up (6,957–10,149) | 163.5 | 198.5 |
+| **total** | **621.5** | **705.8** |
+
+The 33 rotations and the exponent router sit between the two, at about 105 Toffolis per shot.
+
+- **Every forward Toffoli fires on every shot**, and the adder widths step down to 2 bits at the
+  end of each truncated division: they are trimmed to the precision edge, as the 99.88% margin says.
+- **The uncompute mirrors the forward pass except in two places**, the main divider (+35) and the
+  root-and-divisions chain (+44). 426 of its 1,032 static Toffolis are classically conditioned
+  (179 on one measurement outcome, 247 on several) and fire about a third of the time: this is the
+  deferred phase repair that lets the layout measure intermediates out instead of holding them.
+- **That excess is the price of the 36th qubit, not slack.** A plain mirror would need the
+  intermediates kept; one qubit is worth about 46 Toffolis here (2.78% of cost), so trading the
+  ~80 Toffolis of repair for even one extra qubit nets about +0.03 on the blend.
+
+So within this design no lever reaches the 1.6–1.9% the gold line needs. Getting there means a
+different algorithm, not a cheaper version of this one.

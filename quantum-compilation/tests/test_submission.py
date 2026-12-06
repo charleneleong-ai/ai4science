@@ -251,8 +251,18 @@ class TestOpParsing:
         )
         ops = Op.parse(circuit)
         found = Op.condition_sources(ops, len(ops))
-        by_bit = {ops[i].condition_bit: {ops[h].args[-1] for h in hs} for i, hs in found.items()}
+        by_bit = {ops[i].condition_bit: {ops[h].args[-1] for h in hs}
+                  for i, hs in found.items() if ops[i].name == "PUSH_CONDITION"}
         assert by_bit == {"b2": {"b2"}, "b3": {"b1", "b2"}, "b4": {"b1"}, "b5": {"b5", "b2"}, "b6": {"b6"}}
+
+    def test_condition_sources_cover_inline_and_enclosed_gates(self):
+        ops = Op.parse(km.Circuit(
+            "HMR q0 b1\nHMR q1 b2\nPUSH_CONDITION if b1\nCCX q2 q3 q4 if b2\nX q0\nPOP_CONDITION\n"
+            "CX q0 q1 if b2\nX q1"
+        ))
+        found = Op.condition_sources(ops, len(ops))
+        gated = {ops[i].name: {ops[h].args[-1] for h in hs} for i, hs in found.items()}
+        assert gated == {"PUSH_CONDITION": {"b1"}, "CCX": {"b1", "b2"}, "X": {"b1"}, "CX": {"b2"}}
 
     def test_steps_keep_each_condition_block_whole(self):
         ops = Op.parse(km.Circuit(CONDITIONED))
