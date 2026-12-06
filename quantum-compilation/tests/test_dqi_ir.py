@@ -1,6 +1,7 @@
 import pytest
 
 from quantum_compilation.dqi_ir import CircuitColumns, Recomputation
+from quantum_compilation.rewrite_reach import RewriteReach
 
 # q0, q1 control a product computed twice into q2 and q4; q5 is reset first, so it is clean.
 BASE = ["R q5", "CCX q0 q1 q2", "CX q2 q3", "CCX q1 q0 q4"]
@@ -53,3 +54,44 @@ class TestHoldAssignment:
         circuit = columns(lines)
         held = circuit.hold_assignment(circuit.recomputations())
         assert sorted(held.values()) == [5, 5]
+
+
+def reach(lines: list[str]) -> RewriteReach:
+    return RewriteReach.scan(lines)
+
+
+class TestRewriteReach:
+    @pytest.mark.parametrize(
+        ("lines", "cancelling", "recomputed"),
+        [
+            (["CCX q0 q1 q2", "CCX q1 q0 q2"], 1, 0),
+            (["CCX q0 q1 q2", "CX q2 q3", "CCX q1 q0 q2"], 0, 1),
+            (["CCX q0 q1 q2", "X q0", "CCX q0 q1 q2"], 0, 0),
+            (["CCZ q0 q1 q2", "CX q2 q3", "CCZ q2 q0 q1"], 1, 0),
+            (["CCZ q0 q1 q2", "X q2", "CCZ q0 q1 q2"], 0, 0),
+        ],
+        ids=["adjacent-pair-cancels", "read-target-recomputes", "written-control-neither",
+             "ccz-commutes-past-read", "ccz-blocked-by-write"],
+    )
+    def test_pairs(self, lines: list[str], cancelling: int, recomputed: int) -> None:
+        found = reach(lines)
+        assert (found.cancelling, found.recomputed) == (cancelling, recomputed)
+
+    @pytest.mark.parametrize(
+        ("after", "discarded"),
+        [(["R q2"], 1), ([], 1), (["HMR q2 b0"], 0), (["CX q2 q3"], 0)],
+        ids=["reset-unread", "never-touched", "measured-uncompute", "read"],
+    )
+    def test_discarded_target(self, after: list[str], discarded: int) -> None:
+        assert reach(["CCX q0 q1 q2", *after]).discarded == discarded
+
+    def test_output_register_target_is_not_discarded(self) -> None:
+        assert reach(["APPEND_TO_REGISTER q2 r0", 'REGISTER r0 "Y"', "CCX q0 q1 q2"]).discarded == 0
+
+    def test_conditioned_ccx_is_only_counted(self) -> None:
+        found = reach(["CCX q0 q1 q2 if b3", "PUSH_CONDITION if b3", "CCX q0 q1 q2", "POP_CONDITION"])
+        assert (found.toffolis, found.conditioned, found.toffoli_reach) == (2, 2, 0)
+
+    def test_peak_live_frees_reset_wires_and_holds_syndrome(self) -> None:
+        found = reach(["APPEND_TO_REGISTER q5 r0", 'REGISTER r0 "S0"', "X q0", "X q1", "R q0", "X q2"])
+        assert (found.peak_live, found.num_qubits) == (3, 6)

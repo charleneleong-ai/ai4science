@@ -43,6 +43,20 @@ SYNDROME_REGISTER = re.compile(r"S\d+")  # the verifier's S0..S{n-1}
 NONE = -1
 
 
+def written(code: int, qubits: list[int]) -> list[int]:
+    """The wires an op with opcode `code` writes, of the `qubits` it names."""
+    if code in WRITES_ALL:
+        return qubits
+    if code == OPCODE["CSWAP"]:
+        return qubits[1:]
+    return qubits[-1:] if code in WRITES_TARGET else []
+
+
+def syndrome_wires(appended: list[tuple[int, str]], registers: dict[str, str]) -> list[int]:
+    """Qubits appended to the verifier's syndrome registers, from (qubit, register id) pairs."""
+    return sorted(q for q, r in appended if SYNDROME_REGISTER.fullmatch(registers[r]))
+
+
 @dataclass(frozen=True)
 class Recomputation:
     first: int  # instruction index of the earlier CCX on the pair
@@ -89,7 +103,7 @@ class CircuitColumns:
             (codes == OPCODE["PUSH_CONDITION"]).astype(np.int16) - (codes == OPCODE["POP_CONDITION"]),
             dtype=np.int16,
         )
-        syndrome = sorted(q for q, r in appended if SYNDROME_REGISTER.fullmatch(registers[r]))
+        syndrome = syndrome_wires(appended, registers)
         return cls(codes, table, np.array(cond, np.int32), depth, np.array(syndrome, np.int16))
 
     @classmethod
@@ -136,12 +150,7 @@ class CircuitColumns:
         }
 
     def written(self, i: int) -> list[int]:
-        qs = [q for q in self.qubits[i].tolist() if q != NONE]
-        if self.op[i] in WRITES_ALL:
-            return qs
-        if self.op[i] == OPCODE["CSWAP"]:
-            return qs[1:]
-        return qs[-1:]
+        return written(int(self.op[i]), [q for q in self.qubits[i].tolist() if q != NONE])
 
     def recomputations(self) -> list[Recomputation]:
         """Every CCX whose control pair is unchanged since that pair's previous CCX."""

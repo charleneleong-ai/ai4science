@@ -1,0 +1,15 @@
+{
+  "circuit": "dqi.kmb",
+  "toffolis": 318962,
+  "cancelling": 0,
+  "recomputed": 94,
+  "discarded": 0,
+  "conditioned": 51028,
+  "peak_live": 900,
+  "num_qubits": 900,
+  "toffoli_reach": 94,
+  "blend": 33.62311,
+  "blend_gain_toffoli": 0.003303625972185019,
+  "blend_gain_qubits": 0.0,
+  "blend_gain_lost_shot": 0.0513943847149144
+}

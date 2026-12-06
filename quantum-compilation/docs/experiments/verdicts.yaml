@@ -562,3 +562,27 @@ experiments:
       need circuits nobody has published.
     verdict: PROMOTE
     pr: 105
+  - name: r8-dqi-rewrite-reach
+    date: 2026-12-06
+    baseline: >-
+      v7b's dqi part 3bfc0146d522 (goodpjw2008; Q 900, mean Toffoli 316,116.6 of 318,962 static,
+      cost 3.0503e11), and one lost board shot (+0.459% dqi cost, 0.051 on the blend) as the
+      smallest gain a submission can resolve
+    gate: a reach check before building any rewrite search (RL, MCTS or beam over local moves)
+    result: >-
+      **Local rewrite search cannot move this part: its best case is +0.0033 on the blend, a
+      fifteenth of one lost shot.** One streamed pass over all 97,486,121 instructions
+      (scripts/dqi_rewrite_reach.py, about 40 s) classifies every one of the 318,962 Toffoli-like
+      gates (312,246 CCX, 6,716 CCZ). No identical CCX pair cancels with its target untouched and
+      its controls unwritten, and no CCZ pair cancels with its wires unwritten; no CCX target is
+      reset unread or left unread outside a register; at most 94 CCX recompute a product with
+      unchanged controls (0.029%, counted with no spare-wire check, so an upper bound). Relabelling
+      wires saves no qubit: all 900 are dirty at once (dirty from first touch to the next HMR or
+      R), so the Q^2 term has no slack a local move can reach. 51,028 Toffolis sit in condition
+      blocks, but shots run 316,117 of 318,962 on average, so conditioning already skips only
+      0.9%. The public line is locally clean; what separates it from the 35.36 leader must be a
+      different construction, which a rewrite policy does not search.
+      Not established: qubits uncomputed back to zero without a reset count as live here, so a
+      liveness analysis that tracks values could still find Q slack.
+    verdict: DISCARD
+    pr: 105
