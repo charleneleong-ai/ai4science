@@ -177,3 +177,11 @@ Derived (my arithmetic):
 - **The direct lower bound is weak.** A rank-L bilinear algorithm for F₂¹² induces a binary [L, 12, ≥12] code, since multiplying by a nonzero a is invertible. Griesmer then gives L ≥ 31. A quantum circuit may use quadratic rather than bilinear products, which can only lower that bound.
 
 **Verdict: nothing published rules out 39.** The concrete search target is a rank-13 bilinear algorithm for multiplication in F₄⁶ over F₄: a 6×6×6 tensor over GF(4), small enough for flip-graph or SAT search. The search has not been run.
+
+### Search for µ₄(6) = 13 (launched 2026-12-06, 10:39 UTC)
+
+[`scripts/gf_flipgraph.c`](../../scripts/gf_flipgraph.c) is a flip-graph random walk over GF(2) or GF(4); [`gf_tensor.py`](../../src/quantum_compilation/gf_tensor.py) builds the start schemes and checks results by the field axioms (commutative, associative, no zero divisors), so tower-basis schemes verify without a basis change.
+
+- **Shared factors run out as the rank falls.** From the 36-term schoolbook, the walk stalled at 23–29 terms with only 1–2 flippable pairs left. Splitting a term as soon as no flip is available, under a rank ceiling of best + slack, fixed calibration: GF(2)⁶ reached the proven-optimal 15 on 2 of 2 seeds (2–6 s), and GF(4)⁵ the best-known 11 on 2 of 2 (12 s). Before the change, each managed 1 in 5 seeds per minute.
+- **From the 3 × 5 = 15 tower start (GF(4³)², Karatsuba over the walker's own 5-product GF(4³) scheme), it reaches the best-known 14 in under a second** on 5 of 8 runs, and both 14s verify (42 Toffolis, the frontier). Schoolbook starts never got below 23 at this size.
+- Running on 16 cores: slack 2, 4 and 8, a fresh seed every 10 minutes, saving only rank 13.
