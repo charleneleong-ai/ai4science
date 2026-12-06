@@ -43,6 +43,15 @@ chemistry `7961b0d6d9ae` (HW-32, 13.74); provenance in
 shots on the board's draw, matching the two-shot draw in a 24-draw probe (0 / 1 / 2 failures in
 14 / 9 / 1 draws), so v7b swapped it. Ranks above about 800 now need circuits nobody has published.
 
+**2026-12-06 — rewrite search (RL / MCTS over local moves) on dqi is closed before it was built**
+(verdict `r8-dqi-rewrite-reach`). One streamed pass over v7b's dqi part
+([`scripts/dqi_rewrite_reach.py`](scripts/dqi_rewrite_reach.py),
+[`rewrite_reach.py`](src/quantum_compilation/rewrite_reach.py), ~40 s) finds 0 cancelling CCX or
+CCZ pairs, 0 discarded targets and at most 94 recomputations among 318,962 Toffolis, and all 900
+wires dirty at once: a best case of +0.0033 on the blend against the 0.051 one lost board shot
+costs ([`3bfc0146d522-reach.json`](docs/experiments/3bfc0146d522-reach.json)). The public part is
+locally clean, so the gap to the leader is a different construction, not missed peepholes.
+
 **2026-11-19 — submitted v4: leaderboard 28.18862 (×1.111 over v3).** The public frontier moved
 +11% in a week. Cheapest Apache-2.0 file per task from the parts dataset (v136): invsqrt `d0227f3c`
 (Q 44, ratio 27.91), dqi `e208d350` (Q 890, 70.79), chemistry `6a094aa9` (11.39). Provenance in
