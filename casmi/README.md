@@ -6,7 +6,25 @@ up to 25 ranked SMILES per test molecule, scored by MRR@25 on the InChIKey conne
 It is a code competition — a notebook, internet off — so every model and database is attached as a
 Kaggle dataset.
 
-**Best: 0.509** (2026-11-26: goodpjw2008's public 0.509 notebook run as our private kernel
+**Best: 0.517** (2026-12-04: josepedrosolano's public V66AG notebook run as our private kernel
+[`casmi-fork517`](notebooks/fork517), submission 59302014). The notebook is unchanged. Its private analog-code dataset
+is replaced by ozertuu's public CC0 copy, a metadata change made after kernel version 1 failed without it. V66AG is
+the 0.509 stack below plus three additions:
+
+- ishankarnick's parent-spectrum evidence (public 0.512);
+- an analog channel, which edits the structures of each spectrum's modified-cosine train neighbours by one or two
+  biotransformation steps and ranks the results with a LightGBM ranker;
+- a bonus for virtual-tier candidates that the analog channel also proposes.
+
+It reproduces the source's 0.517. Its +0.008 over 0.509 is about one molecule: it clears G1 but sits inside the ±0.016
+between submissions (PROMOTE). Its gate was revised after the run, because three of its checks named log lines V66AG
+never prints. That revision is declared in the [notebook README](notebooks/fork517/README.md#gate-revised-after-the-run).
+
+**Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork517 v2 (0.517, submission 59302014). Pick B is fork509 v1
+(0.509, submission 58915817). Pick B carries no analog rankers, whose training code is unpublished, so the two picks
+hedge different compliance risks. Both still need ticking on Kaggle's Submissions page; the CLI cannot select them.
+
+Before it, **0.509** (2026-11-26: goodpjw2008's public 0.509 notebook run as our private kernel
 [`casmi-fork509`](notebooks/fork509), unchanged except for a smoke commit run). It is the 0.492 pipeline below plus
 seven upstream layers:
 
@@ -22,14 +40,12 @@ submissions (PROMOTE). That gain is the sum of seven layers, so no one layer's s
 revised after the run, to tolerate one P5-tail assertion that only fails in a smoke commit. That revision is declared
 in the [notebook README](notebooks/fork509/README.md#gate-revised-after-the-run).
 
-**Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork509 v1 (0.509, submission 58915817). Pick B is fork492 v1
-(0.492, submission 58506761), which shares none of the seven layers. Both still need ticking on Kaggle's Submissions
-page; the CLI cannot select them.
+From 2026-11-26 to 2026-12-04 the picks were fork509 v1 and fork492 v1 (0.492, submission 58506761).
 
 On 2026-11-30 ozertuu's public 0.511 notebook, forked as [`casmi-fork511`](notebooks/fork511), scored **0.511**
 (submission 59106726). It is the same stack with the virtual tier limited to one insertion per molecule, a third
 rerank scorer, an NPF natural-product family prior and E180X 1.0. Its +0.002 is about one molecule, inside the noise
-and below G1, so it is a KEEP and the picks are unchanged.
+and below G1, so it is a KEEP.
 
 Before it, **0.492** (2026-11-18: alex chilton's public 0.492 notebook run as our private kernel
 [`casmi-fork492`](notebooks/fork492), unchanged except for a smoke commit run). It is the 0.487 pipeline below plus
