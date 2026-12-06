@@ -26,7 +26,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 import yaml
 from autoresearch.render import render
@@ -54,6 +54,7 @@ from quantum_compilation.cost import (
     score,
     task_ratio,
 )
+from quantum_compilation.frontier import GOLD_RANK, Standing
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REFERENCE_DIR = PROJECT_ROOT / "tests" / "data"
@@ -66,7 +67,6 @@ OUTPUT_PATH = PROJECT_ROOT / "docs" / "artifact" / "index.html"
 PROGRESS_PATH = PROJECT_ROOT / "experiments" / "progress" / "vqcc" / "progress.png"
 
 STATUS_DATE = LEADERBOARD_PATH.stem.removeprefix("leaderboard-")
-GOLD_RANK = 16  # the last gold-medal rank on the public leaderboard
 PR_URL = "https://github.com/charleneleong-ai/ai4science/pull"
 # A bar within this fraction of its limit counts as pinned, for the chart's colouring and for
 # the count the prose quotes. One constant so the two cannot disagree.
@@ -181,46 +181,6 @@ class TaskReport:
     @property
     def repetition_factor(self) -> float:
         return float(self.detail["repetition_factor"])
-
-
-@dataclass(frozen=True)
-class Standing:
-    """Where one score sits in a leaderboard snapshot, its tie block included.
-
-    Written once and used twice -- for our score and for the 1.00000 block the reference
-    submission shares -- so the page reports the move with the same honesty at both ends.
-    """
-
-    # Leaderboard scores are published rounded, so an exact float comparison would split a
-    # tie block; this is half of the last published digit.
-    TOLERANCE: ClassVar[float] = 5e-6
-
-    scores: list[float]
-    score: float
-
-    @property
-    def teams(self) -> int:
-        return len(self.scores)
-
-    @property
-    def above(self) -> int:
-        return sum(1 for s in self.scores if s > self.score + self.TOLERANCE)
-
-    @property
-    def tied(self) -> int:
-        return sum(1 for s in self.scores if abs(s - self.score) < self.TOLERANCE)
-
-    @property
-    def best(self) -> int:
-        return self.above + 1
-
-    @property
-    def worst(self) -> int:
-        return self.above + self.tied
-
-    @property
-    def leader(self) -> float:
-        return self.scores[0]
 
 
 def scored_submissions(verdicts: dict[str, Any]) -> list[dict[str, Any]]:

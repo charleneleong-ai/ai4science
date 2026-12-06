@@ -23,18 +23,17 @@ import yaml
 from autoresearch.wandb_report import replace_section, results_table, verdict_table
 from build_artifact import (
     EXPERIMENTS_DIR,
-    GOLD_RANK,
     LEADERBOARD_PATH,
     PROGRESS_PATH,
     PR_URL,
     STATUS_DATE,
     VERDICTS_PATH,
-    Standing,
     parts_path_for,
     scored_submissions,
 )
 
 from quantum_compilation.cost import DEFAULT_CALIBRATION, TASKS, task_ratio
+from quantum_compilation.frontier import GOLD_RANK, Standing
 
 REPORT_PATH = EXPERIMENTS_DIR / "wandb-report.json"
 ARTIFACT_URL = "https://claude.ai/artifact/EzjSoAxvhTvi9pWgdJDEDq"
