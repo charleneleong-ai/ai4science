@@ -509,3 +509,56 @@ experiments:
       e208d350-draws.yaml.
     verdict: DISCARD
     pr: 105
+  - name: v5-apache-parts-frontier
+    date: 2026-11-30
+    score: 28.23775
+    submission: 59104855
+    baseline: our 28.18862 (submission 58528892)
+    gate: the same as v3-apache-parts-frontier
+    result: >-
+      **Leaderboard 28.23775 against 28.23776 locally: a clean dqi draw.** Two newer public parts
+      on v4's chemistry: invsqrt acc7b9c86b4f (maoxin123 v6, 74,361.7, ratio 27.93) and dqi
+      4471b4933c18 (Leo Tang, on Koushik Rudra's measure-outs and Ertugrul Ozer's merge, 3.4524e11,
+      70.79). Provenance in 59104855-parts.yaml. Submitted 11 days after it was verified, by which
+      time the public frontier had moved to about 33.31, so it ranked about 1,628 of 3,927 on
+      2026-11-30.
+    verdict: KEEP
+    pr: 105
+  - name: v6-apache-parts-frontier
+    date: 2026-12-03
+    score: 33.22026
+    submission: 59292227
+    baseline: our 28.23775 (submission 59104855)
+    gate: the same as v3-apache-parts-frontier, plus a 24-draw dqi probe
+    result: >-
+      **Leaderboard 33.22026 against 33.31416 locally: the dqi file lost two shots on the board.**
+      Cheapest Apache-2.0 part per task in the 2026-11-29 manifest (scripts/parts_frontier.py):
+      invsqrt fb9f8e5aa5ce (maoxin123, Q 37, 60,639.9, ratio 34.25), dqi dbb2ada3a4da (Atakan
+      Aldemir on the Entangled Team decoder, 3.0503e11, 80.12), chemistry 7e1d1d91fe04 (Atakan
+      Aldemir, 2.4904e8, 13.47). The probe (24 salted draws, scripts/dqi_draws.py) lost 0 / 1 / 2
+      shots in 14 / 9 / 1 draws, +0.208% in expectation; the board draw was the two-shot one
+      (-0.282% on the blend, the probe's two-shot draw to the digit). The board seeds from the
+      file hash, so this dqi file is now known bad on the public board. Provenance in
+      59292227-parts.yaml. Rank about 1,506 of 4,274 on 2026-12-06, the frontier having moved on
+      to about 33.623 while it waited for approval.
+    verdict: KEEP
+    pr: 105
+  - name: v7b-apache-parts-frontier
+    date: 2026-12-06
+    score: 33.62311
+    submission: 59416167
+    baseline: our 33.22026 (submission 59292227)
+    gate: the same as v3-apache-parts-frontier, and a dqi file not known to lose shots on the board
+    result: >-
+      **Leaderboard 33.62311 against 33.62297 locally: a clean dqi draw.** Cheapest Apache-2.0
+      part per task in the 2026-12-03 manifest, except dqi: invsqrt 19ac00a3612d (Ertugrul Ozer,
+      Q 36, 60,127.8, ratio 34.54), chemistry 7961b0d6d9ae (manwithacat Hedge Wizardry HW-32 on
+      goodpjw2008's v53 weights, 2.4430e8, 13.74), and dqi 3bfc0146d522 (goodpjw2008, 3.0503e11,
+      80.12) in place of v6's dbb2ada3a4da, whose board draw loses two shots. v7, the same set
+      with dbb2ada3a4da, was built and verified at 33.62287 but never submitted. Provenance in
+      59416167-parts.yaml. Rank 806-808 of 4,274 (3 teams share the score) in the
+      2026-12-06T01:41Z snapshot (leaderboard-2026-12-06.json): leader 35.361, gold line (rank 16)
+      33.842, rank 100 33.627. The parts market tops out at 33.62318, so ranks above about 800
+      need circuits nobody has published.
+    verdict: PROMOTE
+    pr: 105
