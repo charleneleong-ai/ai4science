@@ -20,8 +20,8 @@ syndrome qubit and was never touched, or its last touch was `HMR` or `R`.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 
@@ -40,6 +40,7 @@ WRITES_TARGET = tuple(OPCODE[n] for n in ("X", "CX", "CCX"))  # the last qubit
 WRITES_ALL = tuple(OPCODE[n] for n in ("SWAP", "HMR", "R"))  # every qubit named
 WRITERS = (*WRITES_TARGET, *WRITES_ALL, OPCODE["CSWAP"])  # CSWAP: all but its control
 SYNDROME_REGISTER = re.compile(r"S\d+")  # the verifier's S0..S{n-1}
+GATES = frozenset({"X", "Z", "CX", "CZ", "SWAP", "CCX", "CCZ", "CSWAP", "HMR", "R", "NEG"})
 NONE = -1
 
 
@@ -55,6 +56,44 @@ def written(code: int, qubits: list[int]) -> list[int]:
 def syndrome_wires(appended: list[tuple[int, str]], registers: dict[str, str]) -> list[int]:
     """Qubits appended to the verifier's syndrome registers, from (qubit, register id) pairs."""
     return sorted(q for q, r in appended if SYNDROME_REGISTER.fullmatch(registers[r]))
+
+
+@dataclass
+class Declarations:
+    """A circuit's registers, filled in by `gates` as it reads them (they precede every gate)."""
+
+    registers: dict[str, str] = field(default_factory=dict)  # register id -> name
+    appended: list[tuple[int, str]] = field(default_factory=list)  # (qubit, register id)
+
+    @property
+    def qubits(self) -> set[int]:
+        return {q for q, _ in self.appended}
+
+    @property
+    def syndrome(self) -> list[int]:
+        return syndrome_wires(self.appended, self.registers)
+
+
+def gates(lines: Iterable[str], declarations: Declarations) -> Iterator[Op]:
+    """Each quantum gate of a circuit's text form, as an `Op` carrying its condition depth.
+
+    Classical `BIT_*` ops are skipped; register declarations go into `declarations`.
+    """
+    depth = 0
+    for line in lines:
+        if line.startswith("BIT_") or not line.strip():
+            continue
+        name, *args = line.split()
+        if name in GATES:
+            yield Op(name, tuple(args), depth)
+        elif name == "PUSH_CONDITION":
+            depth += 1
+        elif name == "POP_CONDITION":
+            depth -= 1
+        elif name == "REGISTER":
+            declarations.registers[args[0]] = line.split('"')[1]
+        elif name == "APPEND_TO_REGISTER" and args[0].startswith("q"):
+            declarations.appended.append((int(args[0][1:]), args[1]))
 
 
 @dataclass(frozen=True)

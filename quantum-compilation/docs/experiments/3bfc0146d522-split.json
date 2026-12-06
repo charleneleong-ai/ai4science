@@ -1,0 +1,152 @@
+{
+  "circuit": "dqi.kmb",
+  "toffolis": 318962,
+  "num_qubits": 900,
+  "scan_rows": [
+    126866,
+    171152
+  ],
+  "stages": {
+    "forward": {
+      "toffolis": 126866,
+      "m24": 198,
+      "m12": 53970,
+      "m6": 2400,
+      "single": 6348,
+      "other": 63950,
+      "conditioned": 107
+    },
+    "scan": {
+      "toffolis": 44286,
+      "m24": 0,
+      "m12": 0,
+      "m6": 0,
+      "single": 44286,
+      "other": 0,
+      "conditioned": 44286
+    },
+    "reverse": {
+      "toffolis": 147810,
+      "m24": 1188,
+      "m12": 40152,
+      "m6": 5790,
+      "single": 6377,
+      "other": 94303,
+      "conditioned": 6635
+    }
+  },
+  "reverse_excess": 20944,
+  "acc1_cost_factor_best_case": 0.9848327300570113,
+  "acc1_blend_gain_best_case": 0.17172965736856136,
+  "acc1_break_even_toffolis": 16354.266824084994,
+  "shape_deltas": [
+    {
+      "shape": [
+        26,
+        24,
+        12
+      ],
+      "forward": 603,
+      "reverse": 74
+    },
+    {
+      "shape": [
+        2,
+        2,
+        2
+      ],
+      "forward": 3767,
+      "reverse": 1110
+    },
+    {
+      "shape": [
+        42,
+        24,
+        12
+      ],
+      "forward": 7,
+      "reverse": 112
+    },
+    {
+      "shape": [
+        42,
+        14,
+        6
+      ],
+      "forward": 11,
+      "reverse": 94
+    },
+    {
+      "shape": [
+        1,
+        2,
+        1
+      ],
+      "forward": 32991,
+      "reverse": 34769
+    },
+    {
+      "shape": [
+        41,
+        24,
+        12
+      ],
+      "forward": 0,
+      "reverse": 29
+    },
+    {
+      "shape": [
+        43,
+        12,
+        11
+      ],
+      "forward": 0,
+      "reverse": 26
+    },
+    {
+      "shape": [
+        2,
+        4,
+        2
+      ],
+      "forward": 1750,
+      "reverse": 2252
+    },
+    {
+      "shape": [
+        84,
+        35,
+        18
+      ],
+      "forward": 10,
+      "reverse": 0
+    },
+    {
+      "shape": [
+        42,
+        23,
+        12
+      ],
+      "forward": 2,
+      "reverse": 22
+    },
+    {
+      "shape": [
+        84,
+        37,
+        24
+      ],
+      "forward": 0,
+      "reverse": 10
+    },
+    {
+      "shape": [
+        39,
+        24,
+        12
+      ],
+      "forward": 1,
+      "reverse": 22
+    }
+  ]
+}

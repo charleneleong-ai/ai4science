@@ -1,6 +1,8 @@
+import numpy as np
 import pytest
 
 from quantum_compilation.dqi_ir import CircuitColumns, Recomputation
+from quantum_compilation.dqi_stages import StageSplit, ToffoliTrace, family
 from quantum_compilation.rewrite_reach import RewriteReach
 
 # q0, q1 control a product computed twice into q2 and q4; q5 is reset first, so it is clean.
@@ -95,3 +97,59 @@ class TestRewriteReach:
     def test_peak_live_frees_reset_wires_and_holds_syndrome(self) -> None:
         found = reach(["APPEND_TO_REGISTER q5 r0", 'REGISTER r0 "S0"', "X q0", "X q1", "R q0", "X q2"])
         assert (found.peak_live, found.num_qubits) == (3, 6)
+
+
+def trace(rows: list[tuple[int, int, int, int]]) -> ToffoliTrace:
+    table = np.array(rows, np.int64)
+    n = len(rows)
+    return ToffoliTrace(table[:, 0], table[:, 1:], np.zeros(n, bool), np.zeros(n, bool), 0)
+
+
+class TestStageSplit:
+    @pytest.mark.parametrize(
+        ("shape", "name"),
+        [
+            ((1, 2, 1), "single"),
+            ((42, 24, 12), "m12"),
+            ((99, 48, 24), "m24"),
+            ((15, 12, 6), "m6"),
+            ((420, 240, 120), "m12"),
+            ((420, 336, 168), "m6"),
+            ((42, 14, 6), "other"),
+            ((26, 24, 12), "other"),
+        ],
+        ids=["single", "m12", "m24", "m6", "batch-of-10-m12", "batch-of-28-m6", "few-targets", "odd-size"],
+    )
+    def test_family(self, shape: tuple[int, int, int], name: str) -> None:
+        assert family(shape) == name
+
+    @pytest.mark.parametrize(
+        ("rows", "sizes"),
+        [
+            ([(1, 0, 1, 2), (2, 3, 4, 5)], [2]),
+            ([(1, 0, 1, 2), (50, 3, 4, 5)], [1, 1]),
+            ([(1, 0, 1, 2), (2, 2, 4, 5)], [1, 1]),
+        ],
+        ids=["disjoint-adjacent-join", "gap-cuts", "target-reused-as-control-cuts"],
+    )
+    def test_kernels_cut(self, rows: list[tuple[int, int, int, int]], sizes: list[int]) -> None:
+        assert [k.shape[0] for k in trace(rows).kernels(gap=10)] == sizes
+
+    def test_scan_between_passes(self) -> None:
+        forward = [(g, 3 * g, 3 * g + 1, 3 * g + 2) for g in range(1, 4)]
+        scan = [(100 * g, 0, 1, 2) for g in range(1, 11)]
+        reverse = [(2000 + g, 3 * g, 3 * g + 1, 3 * g + 2) for g in range(1, 6)]
+        t = trace(forward + scan + reverse)
+        split = StageSplit(t, t.kernels(gap=10), window=4, density=0.9)
+        assert split.scan == (3, 13)
+        counts = {k: v["toffolis"] for k, v in split.counts().items()}
+        assert counts == {"forward": 3, "scan": 10, "reverse": 5}
+
+    def test_from_lines_reads_toffolis_and_conditions(self) -> None:
+        t = ToffoliTrace.from_lines(
+            ["APPEND_TO_REGISTER q9 r0", 'REGISTER r0 "S0"', "BIT_INVERT b0", "CX q0 q1",
+             "CCX q0 q1 q2", "PUSH_CONDITION if b0", "CCZ q3 q4 q5", "POP_CONDITION"]
+        )
+        assert (t.gate.tolist(), t.ccz.tolist(), t.conditioned.tolist(), t.num_qubits) == (
+            [2, 3], [False, True], [False, True], 6
+        )
