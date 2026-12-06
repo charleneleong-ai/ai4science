@@ -70,26 +70,28 @@ details[open] summary { margin-bottom: 12px; }
 
 <div class="wrap">
   <header class="head">
-    <div class="eyebrow">CASMI 2026 · molecule identification from MS/MS · status 4 Dec 2026 (AEDT)</div>
+    <div class="eyebrow">CASMI 2026 · molecule identification from MS/MS · status 6 Dec 2026 (AEDT)</div>
     <h1>From 0.115 to 0.517, one change per submission</h1>
     <p>Rank candidate structures for 400 molecules from their tandem mass spectra, scored by MRR@25 on the InChIKey connectivity block. Every number on this page is a public leaderboard score: the first local estimate said 0.664 and the leaderboard said 0.115, so nothing local is trusted. The current best is josepedrosolano's public V66AG notebook run on our account, with its private analog-code dataset swapped for a public copy: the 0.509 stack plus parent-spectrum evidence, an analog channel of biotransformed spectral neighbours and a virtual-tier agreement bonus, 0.517, +0.008, inside the noise; it is final pick A, with the 0.509 fork as pick B. Before it, goodpjw2008's public 0.509 notebook, unchanged except for a smoke commit run (the 0.492 network fork plus seven upstream layers ending in a 47.7M virtual natural-product tier), scored 0.509, +0.017, just outside the noise. Before that, alex chilton's public 0.492 notebook (a test-set network rerank) scored 0.492, +0.005 and inside the noise; before that, Hongbin Gu's public notebook “casmi26-v589-alex0484-extlib” scored 0.487, +0.008 over 0.479, one to two molecules and inside the ±0.016 between submissions, so it is the new base rather than a measured gain; before it, alex chilton's “CASMI26 LB 0.479 | MIDX Exact Dedup Fill” scored 0.479, Busya PRIME's “LB 0.477 · Two 0.472 Fixes, Merged the Right Way” scored 0.477, dmitriigluzdov's “CASMI 26: The Data Behind Spectra to Structures” (version 26) scored 0.465, the fork of Hongbin Gu's 0.456 notebook reproduced 0.456 exactly, the E006 fork scored 0.446, the fork of the 0.421 notebook 0.415, and our own pipeline peaked at 0.356.</p>
     <div class="figures">
       <div class="fig main"><b>0.517</b><span>best public MRR@25 · analog-agree-fork · final pick A · +0.008 over 0.509</span></div>
       <div class="fig"><b>0.509</b><span>previous base · virtual-np-fork · final pick B</span></div>
       <div class="fig"><b>0.477</b><span>last measured gain · merged-fork</span></div>
+      <div class="fig"><b>0.520</b><span>0.520 notebook · overlay-icegl-fork · KEEP, inside the noise of 0.517</span></div>
+      <div class="fig"><b>0.103</b><span>analog channel alone · reach probe · above the 0.02 go line</span></div>
       <div class="fig"><b>0.511</b><span>0.511 notebook · three-scorer-vt-fork · KEEP, inside the noise</span></div>
       <div class="fig"><b>0.573</b><span>leaderboard top · 3 Dec</span></div>
       <div class="fig"><b>0.415</b><span>first fork · fork-v1 of the 0.421 notebook</span></div>
       <div class="fig"><b>0.356</b><span>our own pipeline's best · v19</span></div>
       <div class="fig"><b>0.115</b><span>first submission · v1</span></div>
-      <div class="fig"><b>41 / 41</b><span>submissions scored, none omitted</span></div>
+      <div class="fig"><b>43 / 43</b><span>submissions scored, none omitted</span></div>
     </div>
   </header>
 
   <section aria-labelledby="spec-h">
     <h2 id="spec-h">Every submission, drawn as a spectrum</h2>
-    <p>Each stick is one scored submission, in order; its height is the public MRR@25. Kept versions are solid, versions that were not kept are grey. The dashed lines mark the 0.421 public notebook and the 0.573 leaderboard top (3 December); the e006-fork and pubchemlite-fork sticks reproduce their notebooks' public 0.446 and 0.456 exactly. The dotted rule is the rebase onto public notebooks; “spec” is spectra-fork, “pcl” pubchemlite-fork, “nrl” neural-fork, “mrg” merged-fork, “ana” analogue-fork, “ddp” dedup-fork, “sdb” seed-blend, “msp” mass-prior, “ext” extlib-fork, “iso” isomer-rerank, “net” network-fork, “mst” mist-blend, “drm” dreams-blend, “vnp” virtual-np-fork, “3sc” three-scorer-vt-fork and “agr” analog-agree-fork; merged-fork set the last measured gain at 0.477, +0.012 over data-fork's 0.465, analogue-fork scored the same 0.477, dedup-fork scored 0.479, extlib-fork scored 0.487, network-fork 0.492, and virtual-np-fork 0.509, the first rebase since merged-fork to clear the ±0.016 between submissions; three-scorer-vt-fork's 0.511 is inside its noise and kept, not promoted; analog-agree-fork's 0.517 is the new best, +0.008, inside the noise; and the two isomer-rerank sticks before the last scored the same 0.487.</p>
-    <div class="chart"><svg id="spectrum" viewBox="0 0 760 326" role="img" aria-label="Stick chart of 40 submission scores (41 submissions, the v19 re-run folded in) rising from 0.115 to a best of 0.517"></svg>
+    <p>Each stick is one scored submission, in order; its height is the public MRR@25. Kept versions are solid, versions that were not kept are grey. The dashed lines mark the 0.421 public notebook and the 0.573 leaderboard top (3 December); the e006-fork and pubchemlite-fork sticks reproduce their notebooks' public 0.446 and 0.456 exactly. The dotted rule is the rebase onto public notebooks; “spec” is spectra-fork, “pcl” pubchemlite-fork, “nrl” neural-fork, “mrg” merged-fork, “ana” analogue-fork, “ddp” dedup-fork, “sdb” seed-blend, “msp” mass-prior, “ext” extlib-fork, “iso” isomer-rerank, “net” network-fork, “mst” mist-blend, “drm” dreams-blend, “vnp” virtual-np-fork, “3sc” three-scorer-vt-fork “agr” analog-agree-fork, “ovl” overlay-icegl-fork (0.520, inside the noise, kept) and “probe” the analog reach probe (0.103, a measurement, not a candidate); merged-fork set the last measured gain at 0.477, +0.012 over data-fork's 0.465, analogue-fork scored the same 0.477, dedup-fork scored 0.479, extlib-fork scored 0.487, network-fork 0.492, and virtual-np-fork 0.509, the first rebase since merged-fork to clear the ±0.016 between submissions; three-scorer-vt-fork's 0.511 is inside its noise and kept, not promoted; analog-agree-fork's 0.517 is the new best, +0.008, inside the noise; and the two isomer-rerank sticks before the last scored the same 0.487.</p>
+    <div class="chart"><svg id="spectrum" viewBox="0 0 760 326" role="img" aria-label="Stick chart of 42 submission scores (43 submissions, the v19 re-run folded in) rising from 0.115 to a best of 0.517"></svg>
       <div class="legend"><span><i class="key" style="background:var(--peak)"></i>kept</span><span><i class="key" style="background:var(--dim)"></i>not kept</span><span><i class="key" style="background:var(--ref)"></i>reference scores</span></div>
     </div>
   </section>
@@ -195,6 +197,16 @@ flowchart TD
       <thead><tr><th>v</th><th>change</th><th style="text-align:right">MRR@25</th><th>verdict</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
+  </section>
+
+  <section aria-labelledby="dec6-h">
+    <h2 id="dec6-h">What changed on 6 December</h2>
+    <p>kozykappa's public 0.520 notebook reproduced on our account at 0.520, inside the noise of 0.517, so the best and the picks are unchanged. A probe of the analog channel on its own scored 0.103, well above the 0.02 line set before it ran.</p>
+    <ul class="limits">
+      <li><b>0.520 fork: KEEP.</b> Private kernel casmi-fork520, the notebook byte for byte: the V66AG stack plus a formula-consensus overlay and an ICE/GL tail. The gate was written before the run. Submission 59417679 scored 0.520, +0.003 over 0.517, under one molecule and below G1. It carries the same analog rankers as fork517, so it adds no compliance hedge as a pick.</li>
+      <li><b>Analog reach probe: a measurement.</b> fork517 with every list replaced by the analog channel's own top-25 candidates (290 of 400 molecules, a dummy elsewhere). Submission 59422009 scored 0.103: the channel alone carries about 41 rank-1 equivalents. Whether those are molecules fork517 misses is not visible from a smoke commit run; the next step, fixed before the probe, inserts its top 3 at ranks 2, 4 and 6 of fork517's lists.</li>
+      <li><b>Final picks unchanged</b>: pick A fork517 v2 (0.517), pick B fork509 v1 (0.509).</li>
+    </ul>
   </section>
 
   <section aria-labelledby="dec4-h">
@@ -429,9 +441,11 @@ const SUBS = [
   ["virtual-np-fork", "the public 0.509 notebook (goodpjw2008, ishankarnick's virtual NP tier + E180X 1.1) unchanged except a smoke commit run: network-fork + seven upstream layers; +0.017, the new base", 0.509, "PROMOTE"],
   ["three-scorer-vt-fork", "the public 0.511 notebook (ozertuu) unchanged except a smoke commit run: the 0.509 stack with VT kmax 1, a third VT rerank scorer, an NPF family prior and E180X 1.0; +0.002, inside the noise", 0.511, "KEEP"],
   ["analog-agree-fork", "the public V66AG notebook (josepedrosolano) unchanged, private analog-code dataset swapped for ozertuu's public copy: the 0.509 stack + parent-spectrum evidence + an analog channel + a VT × analog agreement bonus; +0.008, the new base", 0.517, "PROMOTE"],
+  ["overlay-icegl-fork", "the public 0.520 notebook (kozykappa) unchanged: the V66AG stack + a formula-consensus overlay + an ICE/GL tail; +0.003, inside the noise, kept", 0.520, "KEEP"],
+  ["analog-probe", "measurement, not a candidate: fork517 with every list replaced by the analog channel's own top 25 (290 / 400 molecules, dummy elsewhere); above the 0.02 go line", 0.103, "DISCARD"],
 ];
 
-const SHORT = { "spectra-fork": "spec-fork", "pubchemlite-fork": "pcl-fork", "neural-fork": "nrl-fork", "merged-fork": "mrg-fork", "analogue-fork": "ana-fork", "dedup-fork": "ddp-fork", "seed-blend": "sdb-fork", "mass-prior": "msp-fork", "extlib-fork": "ext-fork", "isomer-rerank": "iso-rr", "rerank-alpha015": "rr-015", "network-fork": "net-fork", "mist-blend": "mst-bl", "dreams-blend": "drm-bl", "virtual-np-fork": "vnp-fork", "three-scorer-vt-fork": "3sc-fork", "analog-agree-fork": "agr-fork" };
+const SHORT = { "spectra-fork": "spec-fork", "pubchemlite-fork": "pcl-fork", "neural-fork": "nrl-fork", "merged-fork": "mrg-fork", "analogue-fork": "ana-fork", "dedup-fork": "ddp-fork", "seed-blend": "sdb-fork", "mass-prior": "msp-fork", "extlib-fork": "ext-fork", "isomer-rerank": "iso-rr", "rerank-alpha015": "rr-015", "network-fork": "net-fork", "mist-blend": "mst-bl", "dreams-blend": "drm-bl", "virtual-np-fork": "vnp-fork", "three-scorer-vt-fork": "3sc-fork", "analog-agree-fork": "agr-fork", "overlay-icegl-fork": "ovl-icegl", "analog-probe": "probe" };
 const bestScore = Math.max(...SUBS.filter(s => s[3] === "PROMOTE").map(s => s[2]));
 const bestIdx = SUBS.findIndex(s => s[3] === "PROMOTE" && s[2] === bestScore);
 const firstFork = SUBS.findIndex(s => s[0].includes("fork"));

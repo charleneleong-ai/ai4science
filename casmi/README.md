@@ -20,6 +20,14 @@ It reproduces the source's 0.517. Its +0.008 over 0.509 is about one molecule: i
 between submissions (PROMOTE). Its gate was revised after the run, because three of its checks named log lines V66AG
 never prints. That revision is declared in the [notebook README](notebooks/fork517/README.md#gate-revised-after-the-run).
 
+**Since then (2026-12-06):** kozykappa's public 0.520 notebook, run unchanged as [`casmi-fork520`](notebooks/fork520),
+scored **0.520** (submission 59417679). It is fork517 plus a formula-consensus overlay and an ICE/GL tail; +0.003 is
+under one molecule and below G1, so it is KEEP and the best stays 0.517. The [analog reach probe](notebooks/probe_analog)
+replaced every list with the analog channel's own top-25 candidates (290 of 400 molecules, a dummy elsewhere) and
+scored **0.103** (submission 59422009): far above the pre-registered 0.02 go line, so the channel alone finds molecules.
+Whether it finds ones fork517 misses is not measured; the next step is the pre-registered insertion test (its top 3 at
+ranks 2, 4 and 6 on fork517). 43 submissions scored.
+
 **Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork517 v2 (0.517, submission 59302014). Pick B is fork509 v1
 (0.509, submission 58915817). Pick B carries no analog rankers, whose training code is unpublished, so the two picks
 hedge different compliance risks. Both still need ticking on Kaggle's Submissions page; the CLI cannot select them.

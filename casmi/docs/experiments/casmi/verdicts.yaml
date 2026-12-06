@@ -112,4 +112,7 @@ submissions:
   - {version: 1, label: overlay-icegl-fork, outputs: fork520-v1, ref: 59417679, date: 2026-12-06, family: rebase, commit: 41cb20a,
      score: 0.520, verdict: KEEP,
      change: "the public 0.520 notebook (kozykappa casmi26-lb-0-520-v66ag-overlay-ice-gl) unchanged: fork517's V66AG stack + a formula-consensus overlay (10 smoke lists changed, 1 leader) + an ICE/GL tail (ICEBERG/GLACIER from a public reproduction dataset; 11 of 400 reranked); reproduces the source's 0.520; +0.003 over 0.517 is under one molecule, below G1 and inside the noise, so fork517 v2 stays pick A; gate pre-registered (gate_fork517_v2 plus the overlay and icegl2 lines)"}
+  - {version: 1, label: analog-probe, outputs: probe_analog-v1, ref: 59422009, date: 2026-12-06, family: probe, commit: 41be4e2,
+     score: 0.103, verdict: DISCARD,
+     change: "measurement, not a candidate: fork517 v2's pipeline with each molecule's list replaced by its top-25 analog-channel candidates (290 of 400 molecules, median 23) and a dummy C on the other 110; 0.103 is far above the pre-registered 0.02 go line, so the analog channel alone finds about 41 rank-1 equivalents of MRR mass; its overlap with fork517's lists is not measurable (smoke commit run), so the next step is the pre-registered insertion test (analog top-3 at ranks 2/4/6 on fork517); gate pre-registered (gate_probe_analog)"}
 report_url: https://wandb.ai/chaleong/casmi26/reports/CASMI-2026-—-molecule-identification-from-tandem-mass-spectra--VmlldzoxODA5MTIwOQ==

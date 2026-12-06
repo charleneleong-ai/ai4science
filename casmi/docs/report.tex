@@ -6,7 +6,7 @@
 
 \title{Molecule identification from MS/MS for CASMI 2026:\\ one change per submission, from 0.115 to 0.517}
 \author{Charlene Leong}
-\date{4 December 2026}
+\date{6 December 2026}
 
 \begin{document}
 \maketitle
@@ -54,7 +54,7 @@ virtual-tier insertion per molecule, a third rerank scorer and a natural-product
 $+0.002$, inside the noise, kept but not a pick. A fourteenth, josepedrosolano's public V66AG notebook, adds
 parent-spectrum evidence, an analog channel of biotransformed spectral neighbours and a virtual-tier agreement bonus;
 with its private analog-code dataset replaced by a public copy, it reproduced 0.517: $+0.008$, which clears G1 but is
-inside the noise, the new best and final pick A, with the 0.509 fork as pick B. 41 submissions were made and all were scored. No calibrated local estimate of the score exists.
+inside the noise, the new best and final pick A, with the 0.509 fork as pick B. A fifteenth, kozykappa's public 0.520 notebook (V66AG plus a formula-consensus overlay and an ICE/GL tail), reproduced 0.520: $+0.003$, inside the noise, kept but not a pick. A measurement replacing every list with the analog channel's own candidates scored 0.103, above its pre-registered 0.02 go line. 43 submissions were made and all were scored. No calibrated local estimate of the score exists.
 \end{abstract}
 
 \section{Task}
@@ -213,6 +213,8 @@ dreams-blend & + DreaMS spectrum--tower cosine on ranks 2--25, weight 0.5 (not k
 virtual-np-fork & the public 0.509 notebook, unchanged & 0.509 \\
 three-scorer-vt-fork & the public 0.511 notebook, unchanged (inside the noise) & 0.511 \\
 analog-agree-fork & the public V66AG notebook, public analog-code dataset & \textbf{0.517} \\
+overlay-icegl-fork & the public 0.520 notebook, unchanged (inside the noise) & 0.520 \\
+analog-probe & measurement: analog-channel candidates only, dummy elsewhere & 0.103 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -328,6 +330,19 @@ audit shows a 12-molecule rerun with 0 errors and a passed self-test; it still r
 smoke molecules every layer applied, the rescorer changed 12 lists, the natural-product prior 10 (holdout AUC 0.9999),
 and the virtual tier merged with 0 failures. It scored 0.509 (submission 58915817), reproducing the source: $+0.017$
 over 0.492, which clears G1 and is just outside the $\pm0.016$ noise. Promoted and final pick A.
+
+\textbf{The 0.520 fork (overlay-icegl-fork, 6 December).} kozykappa's public 0.520 notebook, byte for byte; its
+packed cells decode to the V66AG stack plus a formula-consensus overlay and an ICE/GL tail. The gate, written before the
+run, is the V66AG gate plus the overlay's audit line and an ICE/GL result line, and rejects the V66AG fork's outputs. On
+the smoke run the overlay changed 10 lists (1 leader) and ICE/GL reranked 11 of 400. It scored 0.520 (submission
+59417679), reproducing the source: $+0.003$, under one molecule and below G1, so kept, not promoted. It carries the same
+analog rankers as the V66AG fork, so it would add no compliance hedge as a pick.
+
+\textbf{The analog reach probe (analog-probe, 6 December; a measurement).} The V66AG fork with every list replaced by
+the analog channel's own top-25 candidates (290 of 400 molecules, median 23) and a dummy elsewhere, with a gate and a go
+line of 0.02 fixed before the run. It scored 0.103 (submission 59422009): the channel alone carries about 41 rank-1
+equivalents. Its overlap with the V66AG fork's own lists cannot be read from the smoke commit run; the pre-registered
+insertion test (its top 3 at ranks 2, 4 and 6) measures it on the board.
 
 \textbf{The V66AG fork (analog-agree-fork, 4 December).} josepedrosolano's public V66AG notebook, unchanged. V66AG
 adds three things: ishankarnick's parent-spectrum evidence; an analog channel, which edits the structures of each
@@ -452,7 +467,7 @@ its fingerprints reach Tanimoto 0.245 in its own 10{,}226-bit space and 0.180 ma
     $[\mathrm{M{+}H}]^+$ only (v16), popularity weight 0.15 (v8): inside the noise or below it.
 \end{itemize}
 
-\textbf{Next.} The base is now the 0.517 V66AG fork; the 0.511 fork is inside the noise of 0.509. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
+\textbf{Next.} The base is now the 0.517 V66AG fork; the 0.520 fork is inside its noise, as the 0.511 fork was of 0.509. The analog probe's 0.103 opens an insertion test: the channel's top 3 at ranks 2, 4 and 6 of the V66AG fork's lists. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
 December 23:59 UTC): pick A is the V66AG fork (fork517 v2, 0.517, submission 59302014); pick B is the virtual-NP
 fork (fork509 v1, 0.509, submission 58915817), which carries no analog rankers, so the two picks hedge different
 compliance risks; the 0.492 network fork is dropped. Both still need ticking on Kaggle's Submissions page. No leader has published a method; the seed blend closed the same-model
@@ -465,6 +480,7 @@ forking any credible improvement that reproduces; it gave the 0.479, 0.487, 0.49
 
 \section{What is not established}
 \begin{itemize}
+  \item \textbf{Whether the analog channel finds molecules the V66AG fork misses.} The probe shows it finds molecules alone (0.103); the overlap with the fork's own lists is not visible from a smoke commit run.
   \item \textbf{Why fork-v1 scores 0.415, not 0.421.} Both our runs of the unchanged notebook score
     0.006 below its public score. The E006 fork reproduced its public 0.446 exactly on the same account
     and day, so a general account or day effect is ruled out; the cause is not established.

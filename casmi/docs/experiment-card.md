@@ -1,7 +1,7 @@
 # Experiment card — CASMI 2026 molecule identification
 
 Pattern: [*A generated protein is not a result*](https://rewirebio.io/blog/a-generated-protein-is-not-a-result/),
-applied to a retrieve-and-rank campaign. Status as of 2026-12-04 (AEDT): the current best (0.517, +0.008 over 0.509,
+applied to a retrieve-and-rank campaign. Status as of 2026-12-06 (AEDT): the current best (0.517, +0.008 over 0.509,
 final pick A) is a fork of josepedrosolano's public V66AG notebook, the notebook unchanged and its private analog-code dataset swapped for a public copy, [`notebooks/fork517/fork517.ipynb`](../notebooks/fork517/fork517.ipynb);
 the base before it (0.509, +0.017 over 0.492, final pick B) is a fork of goodpjw2008's public 0.509 notebook, unchanged except for a smoke commit run, [`notebooks/fork509/fork509.ipynb`](../notebooks/fork509/fork509.ipynb);
 a fork of ozertuu's public 0.511 notebook, [`notebooks/fork511/fork511.ipynb`](../notebooks/fork511/fork511.ipynb), scored 0.511 on 2026-11-30, inside the noise of 0.509 (KEEP, not a pick);
@@ -42,6 +42,27 @@ before it (0.446), an unchanged fork of the public E006 notebook,
 
 The settings were fixed by the notebook's authors before we ran it; we chose none of them. The layers were chosen
 upstream by their public scores, so the selection is not independent of the score.
+
+## Kept — overlay-icegl-fork, public MRR@25 0.520 (KEEP, inside the noise of 0.517; not a pick)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork520` (private), kernel version 1, submission 59417679 (2026-12-06 12:56 AEDT, scored by 20:55 AEDT), commit [`41cb20a`](https://github.com/charleneleong-ai/ai4science/commit/41cb20a); reproduces the source's 0.520 |
+| source | [CASMI26 LB 0.520 \| V66AG + overlay + ICE/GL](https://www.kaggle.com/code/kozykappa/casmi26-lb-0-520-v66ag-overlay-ice-gl) (kozykappa), byte for byte (md5 `14eaa706…`); cells packed base85 + lzma, decoded and hashed before the run |
+| method | the analog-agree-fork stack plus a formula-consensus overlay and an ICE/GL tail (ICEBERG forward spectra + GLACIER scoring, rerank of the top candidates) |
+| datasets | 16, including `dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets` for the ICE/GL packages |
+| run evidence | gate `~/casmi-data/gates/gate_fork520.py`, **written before the run**: `gate_fork517_v2.py` plus the overlay audit line over 400 rows and an `[icegl2]` result line; fork517 v2's outputs fail it. Smoke run: overlay 10 lists changed (1 leader), 83 matched of 301 unique structures; ICE/GL 63.5 s, reranked 11 / 400, 0 rank-1 isomer swaps; 400 rows |
+| reading | +0.003 over 0.517, under one molecule: below G1, inside the noise. Same analog rankers as fork517, so no compliance hedge; fork517 v2 stays pick A, fork509 v1 pick B. Overlay and ICE/GL measured only together |
+
+## Measurement — analog-probe, public MRR@25 0.103 (not a candidate)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-probe-analog` (private), kernel version 1, submission 59422009 (2026-12-06 15:18 AEDT, scored by 22:12 AEDT), commit [`41be4e2`](https://github.com/charleneleong-ai/ai4science/commit/41be4e2) |
+| method | fork517 v2 with each molecule's list replaced by its analog channel's top-25 SMILES, or a dummy `C` where the channel proposes none ([`notebooks/probe_analog`](../notebooks/probe_analog)) |
+| filter, fixed before the run | gate `gate_probe_analog.py` (fork517 v2 gate on the pre-probe submission + `[probe]` line with ≥ 200 molecules with analogs + matching dummies, ≤ 25 per list); go line 0.02 |
+| run evidence | 290 / 400 molecules with analogs, 110 dummies, median 23 candidates; gate passed |
+| reading | 0.103 against the 0.02 go line: the channel alone carries about 41 rank-1 equivalents over 400. Overlap with fork517's lists is **unmeasured** (smoke commit run: 12 full lists); the pre-registered insertion test (top 3 at ranks 2, 4, 6 on fork517) is next |
 
 ## Kept — analog-agree-fork, public MRR@25 0.517 (PROMOTE, inside the noise; final pick A)
 
