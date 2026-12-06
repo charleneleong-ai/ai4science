@@ -157,3 +157,23 @@ At n = 12, **ancillas do not lower the multiplier's Toffoli count**. The ancilla
 ### Gaps
 - The public Kaggle circuit's primitive mix (multiplies vs inversions, 51 vs 63 multiplier) was not inspected here, so the size of each saving cannot be quantified.
 - No primary source was found for a GF(2^n) multiplier that uses k < n ancillas to get below the ancilla-free Toffoli count at n ≈ 12. None appears to exist in the literature surveyed (2015–2026).
+
+## 5. Bilinear-complexity bounds at n = 12 (check of 2026-12-06)
+
+The dqi frontier's multiplier uses **42 Toffolis**, below the DQI paper's 51. These bounds ask whether 39 (the gold line, at +0.079 per Toffoli over about 2,240 calls per shot) is excluded.
+
+- **The best published upper bound is 42.** The survey's Table 2 ("Best known bounds on complexities for small fields") gives µ₂(12) ≤ 42, µ₄(6) ≤ 14 and µ₂(6) ≤ 15. — [Ballet et al., arXiv:1906.07456](https://arxiv.org/abs/1906.07456), *Russ. Math. Surveys* 76(1), 2021.
+- **The only exact small values are µ₂(4) = 9 and µ₂(6) = 15** (the survey's Table 1). — [arXiv:1906.07456](https://arxiv.org/abs/1906.07456)
+- **Recursive Chudnovsky constructions are worse at n = 12.** They give µ(U₂,₁₂) = 51 and µ(U₄,₆) = 14. — [Ballet, Bonnecaze and Pacifico, WCC 2022, Table 2](https://www.wcc2022.uni-rostock.de/storages/uni-rostock/Tagungen/WCC2022/Papers/WCC_2022_paper_65.pdf)
+- **Wang's automated lower bounds stop short of this field.** [arXiv:2603.07280](https://arxiv.org/abs/2603.07280) covers polynomial products up to N = 8 over F₂: P6 ≥ 16 (best known 17), P8 ≥ 21 (best known 26). Field multiplication is listed as future work.
+
+Derived (my arithmetic):
+
+- **The three tower routes with proven factors all give 42 or more.**
+  - GF(8)⁴: µ₈(4) · µ₂(3) = 7 × 6 = **42**. Both factors are optimal: 2n − 1 when n ≤ q/2 + 1, and µ₂(3) = 6.
+  - GF(16)³: 5 × 9 = 45.
+  - GF(64)²: 3 × 15 = 45.
+- **The open route is GF(4)⁶.** It costs 3 · µ₄(6), and µ₄(6) ∈ [12, 14]. The lower bound holds because µ_q(n) = 2n − 1 only when n ≤ q/2 + 1; the upper bound is the survey's. **µ₄(6) = 13 gives 39**, the gold line, and 12 gives 36.
+- **The direct lower bound is weak.** A rank-L bilinear algorithm for F₂¹² induces a binary [L, 12, ≥12] code, since multiplying by a nonzero a is invertible. Griesmer then gives L ≥ 31. A quantum circuit may use quadratic rather than bilinear products, which can only lower that bound.
+
+**Verdict: nothing published rules out 39.** The concrete search target is a rank-13 bilinear algorithm for multiplication in F₄⁶ over F₄: a 6×6×6 tensor over GF(4), small enough for flip-graph or SAT search. The search has not been run.
