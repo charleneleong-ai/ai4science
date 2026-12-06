@@ -22,7 +22,7 @@ from build_artifact import grid_collapse, read_yaml
 app = typer.Typer(add_completion=False)
 
 TITLE = "Reading a neoepitope — KRAS G12D on HLA-A*11:01"
-BRANCH = "feat/pmhc-binder"
+BRANCH = "main"
 RESULTS = "Results"
 RUN_LOG = "Full run log"
 REPO = "https://github.com/charleneleong-ai/ai4science"
