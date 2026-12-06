@@ -43,4 +43,76 @@ submissions:
      change: "similarity threshold 0.4 instead of 0.5 (2566 candidates dropped)"}
   - {version: 21, ref: 57107225, date: 2026-10-12, family: forward-model, commit: c6577b9, score: 0.333, verdict: DISCARD,
      change: "ICEBERG weight 0.5, GLACIER 1.0"}
+  - {version: 1, label: fork-v1, outputs: fork421-v1, ref: 57288940, date: 2026-10-17, family: rebase, commit: 7d13aeb,
+     score: 0.415, verdict: PROMOTE,
+     change: "the public 0.421 notebook unchanged (library search over train + LightGBM ranker), as kernel casmi-v4n-fork"}
+  - {version: 2, label: fork-v2, outputs: fork421-v2, ref: 57290631, date: 2026-10-17, family: candidate-pool, commit: 7d13aeb,
+     score: 0.415, verdict: DISCARD,
+     change: "fork: PubChem channel re-scores the top 10,000 pass-1 rows instead of 5000"}
+  - {version: 2, label: e006-fork, outputs: fork446-v2, ref: 57298936, date: 2026-10-17, family: rebase, commit: 45b100f,
+     score: 0.446, verdict: PROMOTE,
+     change: "the public 0.446 notebook unchanged (E006 engine-2 rank fusion, ChEBI/LipidMaps candidates, PubChem promotion at rel > 150), as kernel casmi-e006-fork"}
+  - {version: 3, label: e006-v3, outputs: fork446-v3, ref: 57310111, date: 2026-10-17, family: fusion, commit: cbb02f5,
+     score: 0.437, verdict: DISCARD,
+     change: "e006 fork: engine-2 weight in the rank fusion ALPHA 0.8 instead of 0.6"}
+  - {version: 1, label: spectra-fork, outputs: fork451-v1, ref: 57311145, date: 2026-10-17, family: rebase, commit: 3222f71,
+     score: 0.445, verdict: DISCARD,
+     change: "the public 0.451 notebook (dmitriigluzdov) unchanged at its current version 53 (version 52 scored 0.451 upstream)"}
+  - {version: 1, label: pubchemlite-fork, outputs: fork456-v1, ref: 57435777, date: 2026-10-20, family: rebase, commit: 6e162de,
+     score: 0.456, verdict: PROMOTE,
+     change: "the public 0.456 notebook (Hongbin Gu v465) unchanged: the 0.451 recipe + PubChemLite in engine 2, N1A GLACIER proxies, popularity 0.15"}
+  - {version: 1, label: data-fork, outputs: fork464-v1, ref: 57588653, date: 2026-10-24, family: rebase, commit: 1e21fc5,
+     score: 0.465, verdict: PROMOTE,
+     change: "the public 0.464 notebook (dmitriigluzdov v26) unchanged: proxies kept where ICEBERG scores exist, joint ICEBERG+GLACIER re-ordering, fold-safe FPNets, candidate-aware rank-1 promotion"}
+  - {version: 1, label: neural-fork, outputs: fork466-v1, ref: 57615727, date: 2026-10-25, family: fusion, commit: 9ae5247,
+     score: 0.444, verdict: DISCARD,
+     change: "the public 0.466 neural-rerank notebook (Saner Turhaner) with the spectrum-model rank weight 0.50 instead of 0.25"}
+  - {version: 1, label: merged-fork, outputs: fork477-v1, ref: 57822991, date: 2026-10-31, family: rebase, commit: c467db3,
+     score: 0.477, verdict: PROMOTE,
+     change: "the public 0.477 notebook (busyaprime) unchanged: the 0.465 pipeline + leader-safe neural re-rank (0.25 rank 1, 0.75 ranks 2-25) + Spectral Parallax fragment check on rank 1"}
+  - {version: 2, label: analogue-fork, outputs: fork477-v3, ref: 57826104, date: 2026-10-31, family: fusion, commit: cfabe09,
+     score: 0.477, verdict: DISCARD,
+     change: "merged fork + analogue propagation across test molecules on ranks 2-25 (anchors library >= 0.87, cosine >= 0.70, lambda 0.10)"}
+  - {version: 1, label: dedup-fork, outputs: fork479-v1, ref: 57867559, date: 2026-11-01, family: rebase, commit: a719425,
+     score: 0.479, verdict: KEEP,
+     change: "the public 0.479 notebook (alexchilton / baidalinadilzhan) unchanged: the 0.477 merge + PubChem/library/NP documentation prior on ranks 2-25, old leader pinned at rank 2, metric-exact InChIKey14 dedup; +0.002 is inside run-to-run noise, kept as the base"}
+  - {version: 2, label: seed-blend, outputs: fork479-v2, ref: 58046573, date: 2026-11-06, family: ensemble, commit: b9627b0,
+     score: 0.463, verdict: DISCARD,
+     change: "fork479 + ranks 2-25 neural score = mean per-molecule z of the public v1 scorer and three same-recipe seed retrains (seeds 20261101-3, holdout 0.481/0.487/0.465 vs 0.484; Spearman vs public 0.91-0.93); -0.016"}
+  - {version: 3, label: mass-prior, outputs: fork479-v3, ref: 58107187, date: 2026-11-07, family: prior, commit: 5f8cfb6,
+     score: 0.479, verdict: DISCARD,
+     change: "fork479 v1 + romanrozen's timsTOF precursor-mass prior from Gold Apex V22 (ranks 2-25 lose up to 0.15 beyond 3 ppm of -1.5 ppm, full at 8; in-band rank 2-3 takes rank 1 from a leader > 5 ppm off below library 0.9); 0.479, no change"}
+  - {version: 1, label: extlib-fork, outputs: fork487-v1, ref: 58272211, date: 2026-11-12, family: rebase, commit: 2dc7d19,
+     score: 0.487, verdict: PROMOTE,
+     change: "the public 0.487 notebook (guhongbin casmi26-v589-alex0484-extlib) unchanged except COMMIT_MODE smoke: Gold Apex V22 base + 80-epoch OURS scorer ensembled 0.5/0.5 z with the public scorer + timsTOF mass prior + documentation prior + external spectral libraries (takumuhata extlib 200,724 + MassBank harmonized = 324,884 spectra) for rank-1 promotion; +0.008 over 0.479 is one to two molecules, inside the +/-0.016 between-submission noise"}
+  - {version: 2, label: isomer-rerank, outputs: fork487-v2, ref: 58292050, date: 2026-11-13, family: fusion, commit: 28c5ce3,
+     score: 0.487, verdict: DISCARD,
+     change: "fork487 v1 + the notebook's learned isomer reranker (V8 BOTH, RR8_ALPHA 0.20; reorders same-formula isomers on lists below library 0.9); commit run RR ran on 400 lists, 12 skipped as library matches (train-copy smoke molecules), 0 reranked, so reach was not visible; 0.487, no change"}
+  - {version: 3, label: rerank-alpha015, outputs: fork487-v3, ref: 58304138, date: 2026-11-13, family: fusion, commit: 62b95fb,
+     score: 0.487, verdict: DISCARD,
+     change: "fork487 v2 with RR8_ALPHA 0.15 instead of 0.20; commit run RR ran on 400 lists, 12 skipped as library matches, 0 reranked; 0.487, no change. Reranker off, 0.20 and 0.15 all score 0.487: the weight is not a lever at public-split resolution, line closed"}
+  - {version: 1, label: network-fork, outputs: fork492-v1, ref: 58506761, date: 2026-11-18, family: rebase, commit: d1b2393,
+     score: 0.492, verdict: PROMOTE,
+     change: "the public 0.492 notebook (alexchilton, Rogers Johnson's casmi26-l4-lam035) unchanged except COMMIT_MODE smoke: fork487's pipeline + N-1c test-set molecular-network rerank (modified cosine >= 0.6 on >= 6 peaks; z(-log rank) + LAM 0.35 z(neighbour score)); reproduces the source's 0.492; +0.005 over 0.487 is about one molecule, inside the +/-0.016 noise and not strictly above G1"}
+  - {version: 1, label: mist-blend, outputs: fork492m-v1, ref: 58539986, date: 2026-11-19, family: fusion, commit: 2f20d98,
+     score: 0.486, verdict: DISCARD,
+     change: "fork492 + MIST msg_aug (coleygroup/MIST 48e339b, Zenodo 23303289) on ranks 2-25: fingerprint predicted from each molecule's positive-mode spectra, ranks 2-25 reordered by 0.5 z(-log rank) + 0.5 z(cosine), rank 1 fixed; commit run scored 11 smoke lists, 0 nulls, top1 changed 0; reach on the natural-product holdout lists 813 / 953 reordered, true structure moved in 266 (228 up), +0.042 offline; -0.006 on the board, inside the noise but lower"}
+  - {version: 1, label: dreams-blend, outputs: fork492d-v1, ref: 58580239, date: 2026-11-19, family: fusion, commit: e806e94,
+     score: 0.486, verdict: DISCARD,
+     change: "fork492 + the frozen official DreaMS embedding model (HF roman-bushuiev/DreaMS, MIT) and a molecule tower (Morgan r2 4096 -> DreaMS space, symmetric InfoNCE, trained on train.parquet only; val MRR 0.571) on ranks 2-25: ranks 2-25 reordered by 0.5 z(-log rank) + 0.5 z(cosine between the molecule's mean spectrum embedding and each candidate's tower embedding), rank 1 fixed; commit run scored 11 smoke lists, 0 nulls, top1 changed 0; reach on the natural-product holdout lists 839 / 953 reordered, true structure moved in 259 (198 up), +0.019 offline; -0.006 on the board, inside the noise but lower, the same score as MIST"}
+  - {version: 1, label: virtual-np-fork, outputs: fork509-v1, ref: 58915817, date: 2026-11-26, family: rebase, commit: 2db4d87,
+     score: 0.509, verdict: PROMOTE,
+     change: "the public 0.509 notebook (goodpjw2008 enveda-casmi-virtual-np-e180x-1-1, ishankarnick's virtual NP tier with E180X 1.1) unchanged except COMMIT_MODE smoke: fork492's pipeline + taeyangg4's GNPS extlib, FR 3-25 and P5 tail + APRIOR adduct prior + UNIQ 1.1 + FR after P5 + kozykappa's NPX + E180X 1.1 (enveda-180-only non-natural products sent to the end) + a 47.7M virtual natural-product tier merged with margins; reproduces the source's 0.509; +0.017 over 0.492 clears G1 and is just outside the +/-0.016 noise, the sum of seven upstream layers; gate revised after the run (smoke-only P5 tail assertion tolerated, layers' applied lines required in place of fast-commit dry-run lines)"}
+  - {version: 1, label: three-scorer-vt-fork, outputs: fork511-v1, ref: 59106726, date: 2026-11-30, family: rebase, commit: a0a21ca,
+     score: 0.511, verdict: KEEP,
+     change: "the public 0.511 notebook (ozertuu casmi26-0-511-from-peaks-to-structures) unchanged except COMMIT_MODE smoke: the 0.509 stack with the virtual tier limited to one insertion per molecule (kmax 10 -> 1), a third VT rerank scorer (the notebook's own v80-trained bundle, weight 0.15), an NPF natural-product family prior and E180X 1.0 in place of 1.1; reproduces the source's 0.511; +0.002 over 0.509 is about one molecule, inside the noise and below G1, so fork509 stays pick A; gate pre-registered (gate_fork509 plus NPF applied)"}
+  - {version: 2, label: analog-agree-fork, outputs: fork517-v2, ref: 59302014, date: 2026-12-04, family: rebase, commit: 6340051,
+     score: 0.517, verdict: PROMOTE,
+     change: "the public V66AG notebook (josepedrosolano casmi26-v66ag v1) unchanged: the 0.509 stack plus ishankarnick's parent-spectrum evidence, an analog channel (one/two-step biotransformation edits of modified-cosine train neighbours, LightGBM-ranked) and a VT x analog agreement bonus; metadata swaps the source's private analog-code dataset for ozertuu's public CC0 copy after kernel version 1 failed without it; reproduces the source's 0.517; +0.008 over 0.509 clears G1, inside the noise; gate revised after the run (three checks named lines V66AG never prints); final pick A, with fork509 v1 as pick B"}
+  - {version: 1, label: overlay-icegl-fork, outputs: fork520-v1, ref: 59417679, date: 2026-12-06, family: rebase, commit: 41cb20a,
+     score: 0.520, verdict: KEEP,
+     change: "the public 0.520 notebook (kozykappa casmi26-lb-0-520-v66ag-overlay-ice-gl) unchanged: fork517's V66AG stack + a formula-consensus overlay (10 smoke lists changed, 1 leader) + an ICE/GL tail (ICEBERG/GLACIER from a public reproduction dataset; 11 of 400 reranked); reproduces the source's 0.520; +0.003 over 0.517 is under one molecule, below G1 and inside the noise, so fork517 v2 stays pick A; gate pre-registered (gate_fork517_v2 plus the overlay and icegl2 lines)"}
+  - {version: 1, label: analog-probe, outputs: probe_analog-v1, ref: 59422009, date: 2026-12-06, family: probe, commit: 41be4e2,
+     score: 0.103, verdict: DISCARD,
+     change: "measurement, not a candidate: fork517 v2's pipeline with each molecule's list replaced by its top-25 analog-channel candidates (290 of 400 molecules, median 23) and a dummy C on the other 110; 0.103 is far above the pre-registered 0.02 go line, so the analog channel alone finds about 41 rank-1 equivalents of MRR mass; its overlap with fork517's lists is not measurable (smoke commit run), so the next step is the pre-registered insertion test (analog top-3 at ranks 2/4/6 on fork517); gate pre-registered (gate_probe_analog)"}
 report_url: https://wandb.ai/chaleong/casmi26/reports/CASMI-2026-—-molecule-identification-from-tandem-mass-spectra--VmlldzoxODA5MTIwOQ==

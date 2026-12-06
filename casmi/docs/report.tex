@@ -4,9 +4,9 @@
 \usepackage{amsmath}
 \usepackage[hidelinks]{hyperref}
 
-\title{Molecule identification from MS/MS for CASMI 2026:\\ one change per submission, from 0.115 to 0.356}
+\title{Molecule identification from MS/MS for CASMI 2026:\\ one change per submission, from 0.115 to 0.517}
 \author{Charlene Leong}
-\date{12 October 2026}
+\date{6 December 2026}
 
 \begin{document}
 \maketitle
@@ -20,7 +20,41 @@ leaderboard score, and each of the 18 submissions changed one thing (a nineteent
 popularity prior, a learned spectrum-to-fingerprint model, and two forward models that predict each
 candidate's spectrum take the score to 0.349; a second PubChem pass that avoids structures similar
 to the copied train rows takes it to 0.356, against 0.421 for the public notebook these
-components come from. No local estimate of the score exists.
+components come from. Running that notebook unchanged as our own kernel scored 0.415, $+0.059$
+over the best of our own pipeline. Running a later public notebook, E006 with PubChem promotion at
+$\mathit{rel} > 150$ (public 0.446), unchanged as our kernel reproduced its public score exactly:
+0.446, $+0.031$ over the first fork and $+0.090$ over our own best. It was the base every later
+change was measured against: raising its engine-2 fusion weight from 0.6 to 0.8 scored 0.437, and a
+third public notebook (0.451 upstream at its version 52) forked unchanged at its current version 53
+scored 0.445. A fourth public notebook of the same lineage, which adds PubChemLite structures to the
+second engine's library (public 0.456), reproduced its score exactly as our kernel: 0.456, $+0.010$
+over the E006 fork. A fifth, dmitriigluzdov's version 26, which adds joint ICEBERG+GLACIER re-ordering,
+fold-safe FPNets in the PubChem channel and a candidate-aware rank-1 promotion, scored 0.465 as our
+kernel, $+0.009$ over the 0.456 fork and the current best. A de novo route was closed offline before any submission:
+FRIGID, given the true formula, placed the answer in its top 10 for 0 of 50 held-out molecules against
+a pre-registered bar of 5. A sixth fork, a neural spectrum-model re-rank of the final 25 at twice its
+upstream weight, scored 0.444 and was discarded. A seventh, Busya PRIME's public 0.477 notebook, which keeps
+the same re-rank off rank 1 (weight 0.25 there, 0.75 for ranks 2--25) and adds a fragment check that may
+replace rank 1, scored 0.477 as our kernel, $+0.012$ over the 0.465 fork, the last measured gain. Analogue propagation across
+test molecules on top of it scored the same 0.477 and was discarded. A ninth, alex chilton's public 0.479 notebook,
+which adds a documentation prior and InChIKey14 deduplication on ranks 2--25, scored 0.479: our highest public score,
+but $+0.002$ is inside the run-to-run noise, so it is kept as the base, not counted as a gain. Two offline probes, a
+newer MIST encoder and an external spectral library, were closed without a submission. Blending the public neural scorer with
+three seed retrains of it scored 0.463, and the public Gold Apex V22 timsTOF mass prior added alone scored 0.479 (no
+change); both were discarded. A tenth fork, Hongbin Gu's public 0.487 notebook (Gold Apex V22 with a two-scorer
+neural ensemble and 324{,}884 external library spectra for rank-1 promotion), reproduced 0.487: the new base, though
+$+0.008$ over 0.479 is inside the $\pm0.016$ between submissions. A learned isomer reranker on top of it scored 0.487 at weights 0.20 and 0.15. An eleventh, alex chilton's public
+0.492 notebook, adds a test-set molecular-network rerank (network weight 0.35) to the 0.487 pipeline and reproduced 0.492:
+the new base, though $+0.005$ is about one molecule and inside the noise. Heliosli's public notebook ran
+cleanly but could not be submitted, because its datasets are not versioned. MIST \texttt{msg\_aug} on its ranks 2--25
+scored 0.486 (not kept), and so did DreaMS in the same slot. A twelfth, goodpjw2008's public 0.509 notebook, adds seven
+upstream layers to the 0.492 pipeline, ending in a tier of 47.7M virtual natural products, and reproduced 0.509: the new
+best, $+0.017$, which clears G1 and is just outside the noise; no single layer's share is measured. A thirteenth, ozertuu's public 0.511 notebook (the same stack with one
+virtual-tier insertion per molecule, a third rerank scorer and a natural-product family prior), reproduced 0.511:
+$+0.002$, inside the noise, kept but not a pick. A fourteenth, josepedrosolano's public V66AG notebook, adds
+parent-spectrum evidence, an analog channel of biotransformed spectral neighbours and a virtual-tier agreement bonus;
+with its private analog-code dataset replaced by a public copy, it reproduced 0.517: $+0.008$, which clears G1 but is
+inside the noise, the new best and final pick A, with the 0.509 fork as pick B. A fifteenth, kozykappa's public 0.520 notebook (V66AG plus a formula-consensus overlay and an ICE/GL tail), reproduced 0.520: $+0.003$, inside the noise, kept but not a pick. A measurement replacing every list with the analog channel's own candidates scored 0.103, above its pre-registered 0.02 go line. 43 submissions were made and all were scored. No calibrated local estimate of the score exists.
 \end{abstract}
 
 \section{Task}
@@ -30,6 +64,71 @@ the first 14 characters of the InChIKey. The competition runs notebooks offline,
 and model is attached as a dataset. Only the public split of the leaderboard is visible.
 
 \section{Method}
+\textbf{Current best: a fork of the public 0.479 notebook (dedup-fork, 0.479, inside the noise of 0.477).} The
+submission is alex chilton's public notebook \emph{CASMI26 LB 0.479 \textbar{} MIDX Exact Dedup Fill} (itself
+Baidalin Adilzhan's \emph{midx exact dedup fill}, unchanged), run byte-identical (md5 \texttt{a6871ca3\ldots}) as the
+private kernel \nolinkurl{charyeezy/casmi-fork479}, version 1, vendored at \nolinkurl{casmi/notebooks/fork479/}. It
+is the merged-fork pipeline described next with a final layer on ranks 2--25: a documentation prior read from
+\texttt{pool\_popularity.csv} (PubChem popularity 0.10, a spectral-library bonus 0.05 only where the best library
+match reaches 0.87, a natural-product bonus 0.02); the old leader pinned at rank 2 after a fragment-check move; and
+deduplication by the metric's InChIKey14 key, with freed slots filled by scored outside candidates.
+
+\textbf{Base before it: a fork of the public 0.477 notebook (merged-fork, 0.477).} The submission was
+Busya PRIME's public notebook \emph{LB 0.477 $\cdot$ Two 0.472 Fixes, Merged the Right Way}, run byte-identical
+(md5 \texttt{74efef20\ldots}) as the private kernel \nolinkurl{charyeezy/casmi-merged-fork}, version 1,
+vendored at \nolinkurl{casmi/notebooks/fork477/}. It runs the pinned 0.465 pipeline described next once,
+then stacks two public changes that each showed 0.472. The first is alex chilton's leader-safe neural
+re-rank: each molecule's final 25 are re-ordered by reciprocal-rank fusion with sanpier's spectrum model
+(\nolinkurl{sanpier/casmi-spectrum-model-v1}) at weight 0.25 for rank 1 and 0.75 for ranks 2--25. The
+second is Roman Tamrazov's Spectral Parallax, an untrained MetFrag-style fragment check that may replace
+rank 1; its leader moves are taken from the 0.50 (V2) order it was built on and merged as $[P_0, V_0]$ +
+the rest of the custom order. Candidate sets never change.
+
+\textbf{Previous best: a fork of the public version-26 notebook (data-fork, 0.465).} The submission was
+dmitriigluzdov's public notebook \emph{CASMI 26: The Data Behind Spectra to Structures}, version 26, run
+unchanged as the private kernel \nolinkurl{charyeezy/casmi-data-fork}, vendored at
+\nolinkurl{casmi/notebooks/fork464/}. It is the 0.456 recipe described next with four changes: GLACIER
+proxies kept where ICEBERG scores exist, joint ICEBERG+GLACIER re-ordering of proxy-covered lists, five
+fold-safe FPNets in the PubChem channel plus a sixth PubChem slot at rank 24, and a candidate-aware rank-1
+PubChem promotion (Saner Turhaner, 0.465 upstream).
+
+\textbf{Before it: a fork of the public 0.456 notebook (pubchemlite-fork).} The submission was
+Hongbin Gu's public notebook \emph{casmi26-v465-v15-pop015}, run byte-identical (md5
+\texttt{9d1ab164\ldots}) as the private kernel \texttt{charyeezy/casmi-pubchemlite-fork}, version 1,
+on the same GPU image as the other forks, with 15 public datasets attached. It is the E006 pipeline
+described next, through the 0.451 recipe (promotion at $\mathit{rel} > 150$, the rank-2 hedge,
+standardised ChEBI/LIPID MAPS candidates), with three changes: PubChemLite structures added to
+engine~2's library (0.455 upstream), GLACIER proxy scores from other adducts for molecules without an
+$[\mathrm{M{+}H}]^+$ spectrum (N1A), and the PubChem popularity weight at 0.15 instead of 0.25 (0.456).
+
+\textbf{Before that: a fork of the public E006 notebook (e006-fork, 0.446).} The submission was the public notebook
+\emph{CASMI26 \textbar{} E006 + PubChem Promo rel$>$150 \textbar{} LB 0.446}, run byte-identical (md5
+\texttt{9829a966\ldots}) as the private kernel \texttt{charyeezy/casmi-e006-fork}, version 2, on a T4. Its
+lineage is flexonafft's v80 recipe (public 0.436), then E006 (0.442), then the PubChem promotion's
+structure-evidence clause at $\mathit{rel} > 150$ instead of 250 (0.446). Three candidate sources run
+side by side: engine~1 is the v4n pipeline of the previous fork (below, top 60); engine~2 is a separate
+two-ranker engine over COCONUT, ChEBI/LIPID MAPS and train structures, with simulated ranker rows (top 40);
+and a PubChem-only channel ranks up to 25 non-pool structures by $z(f\cdot z) + 0.25\times$ popularity.
+ICEBERG and GLACIER (GLACIER on $[\mathrm{M{+}H}]^+$ only) score the same-formula groups of all three lists.
+PubChem structures are merged into the engine-1 list when the library's maximum similarity is below 0.9,
+and the first is promoted to rank 1 when $(S > 6 \wedge \mathit{pop} \geq 5) \vee \mathit{rel} > 150$,
+where $\mathit{rel}$ is how far the best PubChem $f\cdot z$ exceeds the best pool candidate's. The merged
+list is fused with engine~2 by weighted reciprocal rank, $1/(3+r_1) + 0.6/(3+r_2)$, re-ranked by GLACIER
+within formula groups, deduplicated by the official metric identity with one vote per identity per
+engine, re-ranked by ICEBERG where GLACIER has no scores, and finally engine~2's top structure is
+inserted at rank 2 when it differs from rank 1 (\texttt{rank2}).
+
+\textbf{First fork: the 0.421 notebook (fork-v1, 0.415).} From the first fork on 17 October
+the submission was the public
+notebook \emph{CASMI26 \textbar{} v4n Fusion + PubChem on public 0.421}, run unchanged as the private kernel
+\texttt{charyeezy/casmi-v4n-fork} on a T4. It searches every test spectrum against all of train and
+propagates matches to analogs; ranks a pool of train $\cup$ COCONUT $\cup$ generated derivatives with a
+public LightGBM ranker (\texttt{ranker\_v4b.pkl}, 160 features, 4 boosters); joins PubChem candidates
+only when the library's maximum similarity is below 0.7; and re-scores with ICEBERG and GLACIER (off for
+library hits), falling back to fragment rescoring where they cannot run. Where our pipeline excluded the
+train structure behind each copied spectrum, the fork uses train matches as evidence.
+
+\textbf{Our own pipeline (best 0.356, v19)}, described below, is the record of what we built before the forks.
 \begin{enumerate}
   \item \textbf{Candidates.} Within a 5 ppm window of the molecule's neutral mass, the 1000
     best-documented PubChem connectivities (by $\log(1+\text{substances}) + \log(1+\text{PubMed})$)
@@ -61,8 +160,9 @@ molecules whose top-1 the forward models change ($\lambda=1$) & 208 \\
 \end{center}
 
 \section{Results}
-Every score is the public leaderboard's. Fourteen submissions were made; all were scored; none
-is omitted.
+Every score is the public leaderboard's. Forty-one submissions were made, including one identical
+re-run; all were scored; none is omitted. One further run, the E006 fork's kernel version 1, failed its
+own GPU preflight and was not submitted (below).
 
 \begin{center}
 \begin{tabular}{rlr}
@@ -84,10 +184,37 @@ v & change from the previous kept version & public MRR@25 \\
 16 & GLACIER on $[\mathrm{M{+}H}]^+$ only (not kept) & 0.345 \\
 17 & $\lambda = 1.5$ (not kept) & 0.346 \\
 18 & + spectrum-driven second PubChem pass (not kept) & 0.353 \\
-19 & the same, skipping candidates with Tanimoto $\geq 0.5$ to the copied structure & \textbf{0.356} \\
+19 & second pass skips Tanimoto $\geq 0.5$ to the copied structure & 0.356 \\
 19 & identical re-run & 0.353 \\
 20 & threshold 0.4 (not kept) & 0.354 \\
 21 & ICEBERG weight 0.5, GLACIER 1.0 (not kept) & 0.333 \\
+\midrule
+fork-v1 & the public 0.421 notebook, unchanged, as our kernel & 0.415 \\
+fork-v2 & PubChem channel over 10{,}000 rows, not 5000 (not kept) & 0.415 \\
+\midrule
+e006-fork & the public 0.446 E006 notebook, unchanged, as our kernel & 0.446 \\
+e006-v3 & engine-2 fusion weight 0.8, not 0.6 (not kept) & 0.437 \\
+spectra-fork & the public 0.451 notebook at version 53, unchanged (not kept) & 0.445 \\
+\midrule
+pubchemlite-fork & the public 0.456 notebook (+ PubChemLite in engine 2), unchanged & 0.456 \\
+data-fork & the public 0.464 notebook (v26), unchanged & 0.465 \\
+neural-fork & the public 0.466 neural re-rank, weight 0.50 (not kept) & 0.444 \\
+merged-fork & the public 0.477 notebook, unchanged & 0.477 \\
+analogue-fork & + analogue propagation on ranks 2--25 (not kept) & 0.477 \\
+dedup-fork & the public 0.479 notebook, unchanged (inside the noise) & 0.479 \\
+seed-blend & + three seed retrains in the ranks 2--25 neural score (not kept) & 0.463 \\
+mass-prior & + timsTOF precursor-mass prior and mass rank-1 rule (not kept) & 0.479 \\
+extlib-fork & the public 0.487 notebook, unchanged (inside the noise) & 0.487 \\
+isomer-rerank & + learned isomer reranker, weight 0.20 (not kept) & 0.487 \\
+rerank-alpha015 & + learned isomer reranker, weight 0.15 (not kept) & 0.487 \\
+network-fork & the public 0.492 notebook, unchanged (inside the noise) & 0.492 \\
+mist-blend & + MIST \texttt{msg\_aug} cosine on ranks 2--25, weight 0.5 (not kept) & 0.486 \\
+dreams-blend & + DreaMS spectrum--tower cosine on ranks 2--25, weight 0.5 (not kept) & 0.486 \\
+virtual-np-fork & the public 0.509 notebook, unchanged & 0.509 \\
+three-scorer-vt-fork & the public 0.511 notebook, unchanged (inside the noise) & 0.511 \\
+analog-agree-fork & the public V66AG notebook, public analog-code dataset & \textbf{0.517} \\
+overlay-icegl-fork & the public 0.520 notebook, unchanged (inside the noise) & 0.520 \\
+analog-probe & measurement: analog-channel candidates only, dummy elsewhere & 0.103 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -108,29 +235,322 @@ which differs only by the filter, the gain is $+0.003$, inside the noise, so v19
 not clear G1; its threshold was also chosen after seeing v18. An identical re-run of v19 scored 0.353, and the
 0.4 threshold (v20) 0.354: the filter's effect is not distinguishable from noise.
 
+The fork (fork-v1) scored 0.415, $+0.059$ over v19 and the largest single gain after FPNet. Its commit
+run took 1286\,s, loaded the ranker, built every base list without error, injected 600 PubChem rows
+in its 12 smoke molecules with no failures, and GLACIER scored 11 of the 12. Widening its PubChem
+channel to the top 10{,}000 pass-1 rows (fork-v2), chosen from our recall probe (255 against 236 of 280
+held-out answers), scored 0.415 again and was discarded.
+
+The E006 fork scored 0.446 (submission 57298936), its public score exactly, $+0.031$ over fork-v1 and
+$+0.090$ over v19. Its first kernel version used the source's metadata, which names Kaggle's CPU image;
+the notebook's T4 preflight failed (\texttt{nvidia-smi} exit 12) and it was not submitted. Version 2 runs
+on the GPU image fork-v1 uses. Its commit run took 1183\,s: engine ready, ranker 160 features and 4
+boosters, 0 base errors, ICEBERG 11 of 12 and GLACIER 11 of 11 smoke molecules scored, the engine-2 cell
+applied on 400 rows, and 400 output rows. Scoring the hidden test took about 4\,h. Because this fork
+reproduced its public score on the same account and day, fork-v1's 0.006 shortfall is not a general
+account or scoring-day effect.
+
+Two later submissions changed or replaced the E006 fork and neither was kept. e006-v3 changed one
+byte (cell 35): the engine-2 weight in the final rank fusion, 0.8 instead of 0.6. Its gate passed
+(ranker 160 features and 4 boosters, 0 errors, ICEBERG and GLACIER 11 smoke molecules each) and it
+scored 0.437 (submission 57310111), $-0.009$, outside the noise. dmitriigluzdov's public notebook
+\emph{CASMI 26: From Spectra to Structures} reports 0.451 at its version 52 (E006 with depth-7
+engine-2 rankers and standardised ChEBI/LIPID MAPS candidates); Kaggle serves only version 53, which
+adds ranker seeds. Forked unchanged as the private kernel \texttt{charyeezy/casmi-spectra-fork} (md5
+\texttt{951a34f8\ldots}, the author's 4 datasets, GPU image), it scored 0.445 (submission 57311145),
+inside the noise of 0.446.
+
+The fourth fork (pubchemlite-fork) scored 0.456 (submission 57435777, 20 October), its public score
+exactly, $+0.010$ over the E006 fork and outside the noise. Its gate passed: ranker 160 features and 4
+boosters, 0 errors, ICEBERG and GLACIER 11 smoke molecules each, and 400 output rows; the commit run
+took about 1190\,s. Its upstream steps from the 0.451 base (PubChemLite $+0.004$, then N1A and
+popularity 0.15 $+0.001$) are its author's public scores; we reproduced only the endpoint.
+
+The fifth fork (data-fork) scored 0.465 (submission 57588653, 24 October), $+0.009$ over pubchemlite-fork
+and above the $\pm 0.005$ noise, so it clears G1 and is the new best. Its gate (\texttt{gate\_fork451.py})
+passed: 400 output rows, 12 smoke molecules full, ICEBERG and GLACIER 11 each.
+
+The sixth fork (neural-fork) was not kept. Saner Turhaner's public notebook \emph{PubChem + Neural025 --- LB
+0.466} runs a frozen 0.465 baseline, then re-orders each molecule's final 25 by reciprocal-rank fusion,
+$1/(3 + r_\text{base}) + w/(3 + r_\text{neural})$, with a separately trained spectrum model
+(\nolinkurl{sanpier/casmi-spectrum-model-v1}); candidate sets never change. Upstream $w = 0.25$ scored 0.466.
+Our one change, $w = 0.50$, run as the private kernel \nolinkurl{charyeezy/casmi-neural-fork} (vendored at
+\nolinkurl{casmi/notebooks/fork466/}), scored 0.444 (submission 57615727, 25 October): $-0.022$ against
+$w = 0.25$ upstream and $-0.021$ against data-fork, which stays the best. Its gate
+(\texttt{gate\_neural.py}) passed: 400 output rows, 12 smoke molecules full, ICEBERG and GLACIER 11 each,
+and the neural stage at weight 0.5 re-ordered all 12 smoke molecules and changed top-1 on 2, so the drop
+is the setting, not a broken run. At a flat weight the re-rank adds at most $+0.001$ to the 0.465 base;
+more weight hurts.
+
+The seventh fork (merged-fork) scored 0.477 (submission 57822991, 31 October), reproducing its public
+score: $+0.012$ over data-fork, above the $\pm 0.005$ noise, so it clears G1 and is the new best. It keeps
+the neural re-rank from moving rank 1 (weight 0.25 there, 0.75 below) and lets the fragment check do so
+instead. Its gate (\texttt{gate\_fork477.py}) passed: the 0.465 pipeline's checks from its stage logs, both
+layer reports written, the fragment check not skipped, and 400 output rows with the 12 smoke molecules full.
+
+The eighth fork (analogue-fork, fork477 v3, kernel version 2, submission 57826104) was not
+kept. It adds one cell after the merge. The host
+allowed automated similarity between test molecules on 26 October. Test molecules whose leader has a
+library match $\geq 0.87$ are anchors; for every other molecule whose spectra reach cosine $\geq 0.70$ with
+an anchor, candidates below rank 1 gain $0.10 \times \cos \times$ Tanimoto(candidate, anchor leader), and
+the tail is re-sorted by $1/(3 + \text{position})$ + bonus. Rank 1 and the candidate sets never change. At
+most 113 of 400 visible-test molecules have such a neighbour; on labelled natural products such neighbours
+share structure 46\% of the time. It scored 0.477 (31 October), identical to the base: not enough to move
+the leaderboard at $\lambda = 0.10$, and discarded.
+
+The ninth fork (dedup-fork, submission 57867559, 1 November 20:37 AEDT) scored 0.479, reproducing its public
+score: $+0.002$ over merged-fork, below G1's $+0.005$ and inside the source's own run-to-run spread of about
+0.002 (two notebooks reported at 0.478 on their pages rescored 0.468 and 0.476). It is numerically our highest
+score but not a measured gain; it is kept (KEEP) as the base because it is the current public line. Its gate
+(\texttt{gate\_fork479.py}) passed: the merged-fork checks, plus the final layer's log lines; the prior loaded
+710{,}701 pool records and reordered 12 of 12 smoke lists, with 0 dedup swaps, 0 outsider fills and no
+neutral-prior fallback.
+
+\textbf{Seed ensemble of the neural scorer (seed-blend, 6 November).} We retrained sanpier's public spectrum model three
+times with its own recipe (16 $\times$ 500 steps, then a 16-epoch refit), changing only the seed, on the shared A100:
+about 1\,h\,26\,min each, holdout scores 0.481, 0.487 and 0.465 against the public model's 0.484. Kernel version 2 of
+the dedup fork replaced the ranks 2--25 neural score with the mean per-molecule $z$-score of the public model and the
+three seeds, at equal weight. The gate passed (all three seeds ran on all 400 molecules; 300 had every member scoring;
+Spearman to the public scorer 0.913, 0.933, 0.928). It scored 0.463 (submission 58046573), $-0.016$, beyond the noise:
+discarded. The seeds rank much like the public model and two of three validate lower, so equal weights likely dilute it;
+that explanation is untested.
+
+\textbf{The virtual-NP fork (virtual-np-fork, 26 November).} goodpjw2008's public 0.509 notebook (submission 58838097
+on its author's account), which is ishankarnick's 47.7M virtual natural-product notebook with E180X 1.1 in place of 1.0,
+forked with one change, \texttt{COMMIT\_MODE = 'smoke'}. We had meant to fork the same author's 0.501 notebook, but it
+had been updated in place to 0.509. It is the network fork's pipeline plus seven upstream layers: a GNPS external
+library, a fragment rescorer on ranks 3--25 and an Engine 1 rerun tail (P5); an adduct-pattern prior (LightGBM, ranks
+2--25) and leader checks; the rescorer after P5; a natural-product classifier prior; E180X 1.1, which sends structures
+found only in \texttt{enveda-180} and not natural products to the end of each list; and the virtual tier, merged with
+margins (rank 1 needs $+1.5$). The source's own public ablations run 0.498, 0.501, 0.505, 0.509. The gate was revised
+after the commit run, so it is post hoc: the first version required \texttt{commit dry run ok} lines that only a
+\texttt{'fast'} commit prints, and the P5 tail's assertion that Engine 1 reran every molecule fails in any smoke commit
+(12 of 400 rerun). The revision requires each layer's \texttt{applied} line and tolerates only that assertion, when the
+audit shows a 12-molecule rerun with 0 errors and a passed self-test; it still rejects fork492d's outputs. On the 12
+smoke molecules every layer applied, the rescorer changed 12 lists, the natural-product prior 10 (holdout AUC 0.9999),
+and the virtual tier merged with 0 failures. It scored 0.509 (submission 58915817), reproducing the source: $+0.017$
+over 0.492, which clears G1 and is just outside the $\pm0.016$ noise. Promoted and final pick A.
+
+\textbf{The 0.520 fork (overlay-icegl-fork, 6 December).} kozykappa's public 0.520 notebook, byte for byte; its
+packed cells decode to the V66AG stack plus a formula-consensus overlay and an ICE/GL tail. The gate, written before the
+run, is the V66AG gate plus the overlay's audit line and an ICE/GL result line, and rejects the V66AG fork's outputs. On
+the smoke run the overlay changed 10 lists (1 leader) and ICE/GL reranked 11 of 400. It scored 0.520 (submission
+59417679), reproducing the source: $+0.003$, under one molecule and below G1, so kept, not promoted. It carries the same
+analog rankers as the V66AG fork, so it would add no compliance hedge as a pick.
+
+\textbf{The analog reach probe (analog-probe, 6 December; a measurement).} The V66AG fork with every list replaced by
+the analog channel's own top-25 candidates (290 of 400 molecules, median 23) and a dummy elsewhere, with a gate and a go
+line of 0.02 fixed before the run. It scored 0.103 (submission 59422009): the channel alone carries about 41 rank-1
+equivalents. Its overlap with the V66AG fork's own lists cannot be read from the smoke commit run; the pre-registered
+insertion test (its top 3 at ranks 2, 4 and 6) measures it on the board.
+
+\textbf{The V66AG fork (analog-agree-fork, 4 December).} josepedrosolano's public V66AG notebook, unchanged. V66AG
+adds three things: ishankarnick's parent-spectrum evidence; an analog channel, which edits the structures of each
+spectrum's modified-cosine train neighbours by one or two biotransformation steps and ranks the results with a
+LightGBM ranker; and a bonus for virtual-tier candidates the channel also proposes. Kernel version 1 failed because the
+source reads the analog code from a private dataset. Version 2 attaches ozertuu's public CC0 copy instead, a change
+made after seeing the failure; we cannot check that the copy matches the original. The pre-registered gate failed v2 on
+three checks written against lines V66AG never prints. A revised gate, written after the run and so post hoc, fixes only
+those three and still rejects fork511's outputs. The analog channel dumped candidates for 290 molecules, and the virtual
+tier merged on 12 smoke molecules with 0 failures. It scored 0.517 (submission 59302014), reproducing the source:
+$+0.008$, which clears G1 but is inside the noise. Promoted and final pick A; three additions at once, none measured
+alone. Its analog rankers ship without training code, which pick B does not depend on.
+
+\textbf{The 0.511 fork (three-scorer-vt-fork, 30 November).} ozertuu's public 0.511 notebook, forked with one change,
+\texttt{COMMIT\_MODE = 'smoke'}. Against the virtual-NP fork it changes four things: the virtual tier inserts at most
+one candidate per molecule (\texttt{kmax} 10 to 1), its rerank adds a third scorer (the notebook's own v80-trained
+bundle, weight 0.15), a natural-product family prior (NPF, $\lambda=0.35$) is applied, and E180X is 1.0 rather than
+1.1. Its gate was written before the run: fork509's gate plus NPF applied, which rejects fork509's outputs. Every layer
+applied and the virtual tier merged on 12 smoke molecules with 0 failures. It scored 0.511 (submission 59106726):
+$+0.002$, about one molecule, inside the noise and below G1. Kept, not promoted; four changes at once, so none is
+measured alone.
+
+\textbf{The network fork (network-fork, 18 November).} alex chilton's public 0.492 notebook, forked with one change,
+\texttt{COMMIT\_MODE = 'smoke'}. It is the extlib fork's pipeline plus a test-set molecular-network rerank. Test spectra
+are linked at modified cosine $\ge 0.6$ with $\ge 6$ matched peaks, and each list is reordered by
+$z(-\log\text{rank}) + 0.35\,z(\text{neighbour score})$. On the 12 smoke molecules it found 114 molecules with neighbours
+and 109 edges, and changed 2 lists and no rank 1. The gate passed, and it scored 0.492 (submission 58506761),
+reproducing the source. That is $+0.005$ over 0.487, about one molecule, not strictly above G1: promoted as the base,
+not a measured gain; it was pick A until 26 November and is now pick B. Upstream, the network weight scored 0.487, 0.487, 0.488, 0.492 and 0.484 at 0, 0.15, 0.25,
+0.35 and 0.50, so 0.35 is the best of five on the same public split.
+
+\textbf{MIST on ranks 2--25 (mist-blend, 19 November).} The network fork plus one cell: MIST \texttt{msg\_aug}
+(coleygroup/MIST \texttt{48e339b}, Zenodo 23303289) predicts a 4,096-bit fingerprint from each molecule's positive-mode
+spectra, and ranks 2--25 are reordered by $0.5\,z(-\log\text{rank}) + 0.5\,z(\text{cosine})$ with rank 1 fixed. Under
+the Kaggle torch version it reproduced the earlier probe's FRIGID-50 Tanimoto (0.385). On the natural-product holdout
+lists it reordered 813 of 953 and moved the true structure in 266 (228 up), $+0.042$ offline. That holdout had failed
+its calibration gate twice, so this was a reach check, not a prediction. The gate passed (11 smoke lists scored,
+no nulls, no rank 1 changed), and it scored 0.486 (submission 58539986), $-0.006$: not kept.
+
+\textbf{DreaMS on ranks 2--25 (dreams-blend, 19 November).} The network fork plus one cell: the frozen official DreaMS
+embedding model (HF roman-bushuiev/DreaMS, MIT) embeds each molecule's positive-mode spectra, and a molecule tower (an MLP
+from 4,096-bit Morgan fingerprints, trained with symmetric InfoNCE on 250{,}339 \texttt{train.parquet} molecules, validation
+retrieval MRR 0.571) embeds each candidate in the same space. Ranks 2--25 are reordered by
+$0.5\,z(-\log\text{rank}) + 0.5\,z(\text{cosine})$ with rank 1 fixed. The host allows official DreaMS checkpoints used frozen
+with a head trained on competition data. On the natural-product holdout lists it reordered 839 of 953 and moved the true
+structure in 259 (198 up), $+0.019$ offline. The gate passed, and it scored 0.486 (submission 58580239), $-0.006$, the same
+as MIST: not kept.
+
+\textbf{Heliosli's notebook (fork495h, 17 November, not submitted).} A byte-identical fork of the public ``0.495''
+notebook, the 0.477 pipeline with de novo candidates, an isomer reranker and a joint ranker on top. Its commit run
+passed, but Kaggle refused the submission: code submissions cannot use datasets whose owner has disabled versioning,
+and all seven of its own datasets are. The 0.495 appears only in its title.
+
+\textbf{The extlib fork (extlib-fork, 12 November).} Hongbin Gu's public notebook
+\emph{casmi26-v589-alex0484-extlib}, which another user ran unchanged for 0.487, forked with one change: the commit run
+executes every stage on the 12 visible molecules (\texttt{COMMIT\_MODE = 'smoke'}) so the gate can check them. It is
+popwenman's Gold Apex V22 with the public spectrum model and an 80-epoch retrain combined as
+$0.5\,z_\text{public} + 0.5\,z_\text{ours}$, the timsTOF mass prior, a documentation prior, and rank-1 promotion from
+324{,}884 external library spectra (Takumu Hata's extlib plus harmonised MassBank) at cosine $\ge 0.8$. The gate
+passed; it scored 0.487 (submission 58272211), $+0.008$ over 0.479, one to two molecules: promoted as the base, not a
+measured gain. Its kernel version 2 turns on the notebook's learned isomer reranker at weight 0.20 (it reorders same-formula isomers
+on lists whose library match is below 0.9); the reranker ran on all 400 commit-run lists but reranked none of the 12
+library-matched smoke lists, and the submission (58292050) scored 0.487, no change: discarded. Version 3, weight 0.15
+(58304138), also scored 0.487: the reranker's weight is not a lever at public-split resolution, and the line is closed.
+
+\textbf{Precursor-mass prior (mass-prior, 7 November).} Kernel version 3 adds, alone, romanrozen's timsTOF mass
+prior from popwenman's public Gold Apex V22 notebook with its constants: on ranks 2--25 a candidate loses up to 0.15
+when its exact mass sits more than 3\,ppm from $-1.5$\,ppm of the neutral precursor mass (full at 8\,ppm), and an
+in-band rank 2--3 candidate replaces a leader more than 5\,ppm off when the best library match is below 0.9. On 2{,}138
+timsTOF train spectra the true structure sits at median $-1.9$\,ppm, 99.3\% inside the band. The gate passed; it
+scored 0.479 (submission 58107187), no change: discarded.
+
+\textbf{Two offline checks, 1 November, no submission.} The MIST \texttt{msg\_aug} encoder
+(Zenodo 23303289), run on an A100, reached mean fingerprint Tanimoto 0.385 on the 50 FRIGID molecules below
+(median 0.336, SE 0.022) against a gate of 0.40 fixed before the run; the old \texttt{mist\_msg.pt} gave 0.261.
+Its \texttt{noaug} control is unusable (0.19 even on its own training spectra), so the source of the gain is not
+measured; the MIST/FRIGID line stays closed. An external GNPS + MassSpecGym library (Zenodo 20042904) holds
+41{,}210 structures, of which 3{,}096 (13{,}814 spectra) are not already in train; they match 0 of 400 test
+molecules at cosine $\geq 0.5$ within 20\,ppm in the same ion mode. Every visible test spectrum matches train at
+$\geq 0.87$, so the visible test looks like train stand-ins rather than the hidden test; for novel
+Enveda-180-like structures exact reach is about 0 by construction. Dropped without a submission.
+
+\textbf{Two offline checks, 18 October, no submission.} Both ran on an Apple M5 on 18 October. FRIGID, the
+host-approved de novo model (MIST-MSG encoder, FRIGID-base decoder), was run on 50 Enveda-180
+$[\mathrm{M{+}H}]^+$ molecules that have no spectra in any public library, given the true formula.
+The bar, fixed before the run, was the answer in the top 10 for at least 5 of 50. It found 0 of 50
+(top 1, 5 and 10 alike); the best of each top 10 reached mean Tanimoto 0.230 to the answer, 3588 of
+3819 generations were valid (94\%, a lower bound), at 35\,s per spectrum. Diagnostics run after the
+result locate the failure in the encoder: MIST's predicted fingerprints reach Tanimoto 0.26 to the
+truth on these spectra against 0.63 on MassBank, while the decoder fed the true fingerprint recovers
+49 of 50 at rank 1, an upper bound inflated because its 230-million-structure pretraining probably
+includes these compounds. The follow-up asked whether the fold-safe FPNet could replace MIST. On 50
+Enveda-180 molecules held out of its training (re-drawn, since only 10 of the first 50 were held out),
+its fingerprints reach Tanimoto 0.245 in its own 10{,}226-bit space and 0.180 mapped to FRIGID's
+4096-bit Morgan space, against 0.268 for MIST on the same molecules; it keeps only 1{,}464 of the
+4{,}096 ECFP4 bits, and was trained to rank candidates rather than reconstruct bits. Retraining a
+4096-bit head would take an estimated 10--15 T4 hours, not justified on this evidence.
+
+\textbf{Closed, with the reason.}
+\begin{itemize}
+  \item FRIGID de novo with MIST's fingerprints: 0 of 50 in the top 10 with the true formula, against
+    a pre-registered bar of 5 of 50; the encoder (Tanimoto 0.26 on Enveda spectra) is the bottleneck.
+  \item FRIGID driven by the fold-safe FPNet: Tanimoto 0.180 in FRIGID's bit space (0.245 in its own)
+    against MIST's 0.268 on the same 50 held-out molecules; a 4096-bit retrain (10--15 T4 hours) not justified.
+  \item Engine-2 fusion weight 0.8 (e006-v3): $-0.009$ against 0.446.
+  \item The 0.451 notebook at version 53 (spectra-fork): 0.445, no gain over 0.446.
+  \item A neural spectrum-model re-rank of the final 25 at a flat weight 0.50 (neural-fork): 0.444, $-0.022$
+    against the same notebook's 0.466 at weight 0.25; more weight on rank 1 hurts. Kept off rank 1, the
+    re-rank is part of merged-fork's $+0.012$.
+  \item PubChem promotion at $\mathit{rel} > 100$ on E006: not run. Decided before any submission on
+    a reach check from public evidence: its public sibling already scored 0.444 against 0.446.
+  \item A different GLACIER checkpoint: ours is ms-pred's public MassSpecGym-trained GLACIER; the
+    paper's contrastive fine-tune gives 69.95 against 69.69 MassSpecGym top-1, and its NIST gain needs
+    NIST-licensed weights, so there is nothing to swap.
+  \item Analogue propagation across test molecules on ranks 2--25 (analogue-fork): 0.477, no change from
+    the 0.477 base at $\lambda = 0.10$ (at most 113 of 400 molecules reachable).
+  \item MIST \texttt{msg\_aug} as FRIGID's encoder: Tanimoto 0.385 on the 50 FRIGID molecules against a
+    pre-registered gate of 0.40.
+  \item External GNPS + MassSpecGym library (Zenodo 20042904): 3{,}096 structures new to train reach 0 of
+    400 test molecules.
+  \item PubChem channel over 10{,}000 rows (fork-v2), forward-model weight 1.5 (v17), GLACIER on
+    $[\mathrm{M{+}H}]^+$ only (v16), popularity weight 0.15 (v8): inside the noise or below it.
+\end{itemize}
+
+\textbf{Next.} The base is now the 0.517 V66AG fork; the 0.520 fork is inside its noise, as the 0.511 fork was of 0.509. The analog probe's 0.103 opens an insertion test: the channel's top 3 at ranks 2, 4 and 6 of the V66AG fork's lists. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
+December 23:59 UTC): pick A is the V66AG fork (fork517 v2, 0.517, submission 59302014); pick B is the virtual-NP
+fork (fork509 v1, 0.509, submission 58915817), which carries no analog rankers, so the two picks hedge different
+compliance risks; the 0.492 network fork is dropped. Both still need ticking on Kaggle's Submissions page. No leader has published a method; the seed blend closed the same-model
+ensemble route and the Gold Apex mass prior alone did not move the score. The ICEBERG PubChem atlas, allowed by the host on 28 October, was reviewed on 3 November and skipped.
+A daily watch of public notebooks runs until the deadline and flags any claim of 0.485 or more. Analogue propagation on the 0.477 base scored 0.477 (no change). Before it, single settings of the E006 family look tuned
+(promotion threshold swept upstream, engine-2 weight 0.8 lost 0.009, forward models already at 1.0, a neural re-rank at
+weight 0.50 lost 0.021) and the de novo route failed offline, while the public lineage gained $+0.044$ in a week (0.421 to
+0.465), then $+0.012$ more to 0.477. The cheapest lever left is a daily check of new public notebooks,
+forking any credible improvement that reproduces; it gave the 0.479, 0.487, 0.492 and 0.509 rebases. The leaderboard top is 0.562 (25 November).
+
 \section{What is not established}
 \begin{itemize}
+  \item \textbf{Whether the analog channel finds molecules the V66AG fork misses.} The probe shows it finds molecules alone (0.103); the overlap with the fork's own lists is not visible from a smoke commit run.
+  \item \textbf{Why fork-v1 scores 0.415, not 0.421.} Both our runs of the unchanged notebook score
+    0.006 below its public score. The E006 fork reproduced its public 0.446 exactly on the same account
+    and day, so a general account or day effect is ruled out; the cause is not established.
+  \item \textbf{Why the 0.451 notebook scores 0.445 for us.} Its 0.451 is reported for version 52;
+    we could fork only version 53, which adds ranker seeds. Whether the seeds or non-reproduction
+    explain the gap is not established.
+  \item \textbf{Whether a de novo route could help with a better encoder.} FRIGID found nothing with
+    MIST's fingerprints; an encoder fine-tuned on Enveda's spectra is untested. The 39--52\% of the test
+    outside PubChem and COCONUT is the SOTA sweep's estimate, not a measurement on the hidden test.
+  \item \textbf{Why MIST lost on the board.} The negative-mode molecules it skips, the formula taken from rank 1 and
+    lower weights were not tested.
+  \item \textbf{Why DreaMS lost on the board.} Lower weights, negative-mode spectra and fine-tuning the encoder were
+    not tested.
+  \item \textbf{Whether the virtual-NP fork's $+0.017$ holds on the private split.} Its seven layers were chosen
+    upstream by public-board scores, so the reproduction is not independent of that selection, and no layer's share is
+    measured by us. Whether the P5 tail ran in the hidden scoring rerun is not visible; a failure would leave its input,
+    so the score would be lower, not broken, and 0.509 matching the source suggests it ran.
+  \item \textbf{Whether the network rerank helps on the private split.} Its $+0.005$ is about one public molecule,
+    and the weight 0.35 was picked upstream as the best of five scores on the same public split, so the reproduction is
+    not independent of that selection.
+  \item \textbf{Whether the 0.479 layer helps at all.} Its $+0.002$ over 0.477 is inside the source's own
+    run-to-run spread; the effect of the documentation prior, leader pin and deduplication on their own is not
+    measured by us.
+  \item \textbf{What \texttt{msg\_aug} would do to ranking.} At Tanimoto 0.26 FRIGID found 0 of 50; whether 0.385
+    gives any hits, or helps as an FPNet replacement or a re-ranking feature, was not run.
+  \item \textbf{What in the 0.477 notebook earns its gain.} We ran it unchanged; how its $+0.012$ over
+    the 0.465 fork divides between the leader-safe re-rank and the fragment check is not measured by us
+    (each showed 0.472 upstream alone).
+  \item \textbf{Why analogue propagation changed nothing.} The hidden rerun's logs are not visible, so whether
+    few lists moved or the moves did not matter is not established; whether a larger $\lambda$ than 0.10
+    would help is untested.
+  \item \textbf{What in the version-26 notebook earns its gain.} We ran it unchanged; how its $+0.009$
+    over the 0.456 fork divides between the proxy re-ordering, the fold-safe FPNets, the sixth PubChem
+    slot and the candidate-aware promotion is not measured by us.
+  \item \textbf{What in the 0.456 notebook earns its gain.} We ran it unchanged; how its $+0.010$ over
+    the E006 fork divides between PubChemLite, N1A and the popularity weight is its author's public
+    scores, not our measurement.
+  \item \textbf{What in E006 earns its gain.} We ran the 0.446 notebook unchanged, so how its $+0.031$
+    over fork-v1 divides between engine-2 fusion, the ChEBI/LIPID MAPS candidates, the simulated ranker
+    rows, the metric-identity overlays, the rank-2 hedge and the promotion threshold is not measured by us.
+  \item \textbf{A per-molecule breakdown of the forks' gains.} The hidden test is not visible, so which
+    molecules it gains on, and how many have a library match, is unknown.
   \item \textbf{A local estimate of the score.} Train-derived labels rated our first submission at 0.664
     against 0.115 on the leaderboard. Public notebooks cannot supply labels: their downloadable outputs
     score only about 12 smoke-test molecules and write a placeholder (\texttt{CCO}) for the rest, since
     full predictions run only inside Kaggle's scoring rerun; an earlier reading of ``three lineages
     agreeing on 12 of 400'' was those placeholders, as was a local 0.030 for the 0.421 notebook. Nor can train supply a test-like held-out set: only 41 isomer pairs in
     2.54 million rows share a spectrum with at least 3 peaks, and 7 of them split across the
-    fold-safe FPNet's training as test answers and copied structures do. Each submission is the only
-    measurement.
+    fold-safe FPNet's training as test answers and copied structures do. A public labelled panel does not
+    calibrate either: sanpier's 120-molecule panel ranks the 0.477 recipe below the 0.465 baseline
+    ($-0.004 \pm 0.003$), where the leaderboard gave $+0.012$. Each submission is the only measurement.
   \item \textbf{The private score.} Three choices --- the shortlist size, $\lambda$, and GLACIER's
     input --- were selected on the public split, as was v19's similarity threshold, so 0.356 is optimistic.
+    The forks' settings were fixed by their authors before we saw any result, but tuned on the public
+    leaderboard (the E006 notebook reports its threshold sweep there; the 0.456 notebook chose its
+    popularity weight there), so 0.446, 0.456, 0.465, 0.477 and 0.479 may be optimistic too.
   \item \textbf{Candidate recall.} Whether the answer is among the candidates cannot be separated
-    from ranking with one MRR.
+    from ranking with one MRR; a wider PubChem channel added held-out answers but no score (fork-v2).
   \item \textbf{Why the data is shaped as it is.} The copied train structures are the answer for at
     most $\sim$46 of 400 molecules.
   \item \textbf{The environment switch alone.} The move to a pinned Python 3.12 image and RDKit
     2026.3 (v12) was not measured separately.
-  \item \textbf{29 molecules} receive no forward-model evidence.
+  \item \textbf{Forward-model coverage on the hidden test.} Our pipeline left 29 visible-test molecules
+    without forward-model evidence; the forks' coverage of the hidden test is unknown.
 \end{itemize}
 
 \section*{Sources}
-Code and history: \url{https://github.com/charleneleong-ai/ai4science/pull/80}. Every input and
+\sloppy
+Code and history: \url{https://github.com/charleneleong-ai/ai4science/pull/80}. Forked notebooks: \href{https://www.kaggle.com/code/alexchilton/casmi26-lb-0-479-midx-exact-dedup-fill}{CASMI26 LB 0.479 \textbar{} MIDX Exact Dedup Fill} (current best), \href{https://www.kaggle.com/code/busyaprime/lb-0-477-two-0-472-fixes-merged-the-right-way}{LB 0.477 $\cdot$ Two 0.472 Fixes, Merged the Right Way}, \href{https://www.kaggle.com/code/guhongbin/casmi26-v465-v15-pop015}{casmi26-v465-v15-pop015}, \href{https://www.kaggle.com/code/seyitkaangunes/casmi26-e006-pubchem-promo-rel-150-lb-0-446}{CASMI26 \textbar{} E006 + PubChem Promo rel$>$150 \textbar{} LB 0.446}, \href{https://www.kaggle.com/code/dmitriigluzdov/casmi-26-from-spectra-to-structures}{CASMI 26: From Spectra to Structures} and \href{https://www.kaggle.com/code/huseyinemreaksoy/casmi26-v4n-fusion-pubchem-on-public-0-421}{CASMI26 \textbar{} v4n Fusion + PubChem on public 0.421}.
+Every input and
 checkpoint with its version: \texttt{casmi/docs/experiment-card.md}. Competition:
 \url{https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra}.
 
