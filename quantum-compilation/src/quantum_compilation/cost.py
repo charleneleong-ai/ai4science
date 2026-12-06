@@ -39,9 +39,12 @@ T_PER_TOFFOLI_EQUIVALENT = 4
 # Mixed fallback synthesis, arXiv:2203.10064, as priced by the invsqrt verifier.
 ROTATION_T_SLOPE = 0.56
 ROTATION_T_OFFSET = 5.3
+# The invsqrt verifier compares phases in 64-bit fixed point.
+PHASE_UNITS_PER_TURN = 2**64
 
 # The dqi verifier's confidence for the Clopper-Pearson bound: delta = 2^-128.
 DEFAULT_LOG2_DELTA = -128.0
+DQI_SHOTS = 102_400  # shots the dqi verifier decodes per evaluation
 
 # How closely `cost_from_report` must reproduce a verifier's own score to count as agreeing.
 # One constant for the CLI's per-task tick and the tests, so they cannot drift apart.
@@ -184,6 +187,14 @@ def rotation_t_count(eps: float) -> float:
     return ROTATION_T_SLOPE * math.log2(1 / eps) + ROTATION_T_OFFSET
 
 
+def rotation_eps(min_margin_units: int, rotation_count: float) -> float:
+    """The synthesis error the invsqrt verifier picks: `n_rot * 2 eps` radians fill the smallest
+    leftover margin `tol(x) - |error(x)|`, given in its phase units of 2^-64 turns."""
+    if min_margin_units <= 0 or rotation_count <= 0:
+        raise ValueError(f"need a positive margin and rotation count, got {min_margin_units}, {rotation_count}")
+    return math.pi * min_margin_units / PHASE_UNITS_PER_TURN / rotation_count
+
+
 def toffoli_equivalents(
     toffoli_count: float, t_count: float, rotation_count: float, rotation_eps: float | None
 ) -> float:
@@ -240,6 +251,16 @@ def invsqrt_cost(num_qubits: int, toffoli_equivalent_count: float) -> float:
 def dqi_cost(num_qubits: int, toffoli_count: float, eps_plus: float) -> float:
     """`toffoli_count` is the per-shot mean; `eps_plus` is the Clopper-Pearson bound."""
     return dqi_repetition_factor(eps_plus) * num_qubits**2 * toffoli_count
+
+
+def dqi_cost_at(num_qubits: int, toffoli_count: float, failures: int = 0) -> float:
+    """The dqi cost when `failures` of the verifier's `DQI_SHOTS` shots decode wrongly."""
+    return dqi_cost(num_qubits, toffoli_count, clopper_pearson_upper_bound(failures, DQI_SHOTS))
+
+
+def dqi_qubit_break_even(toffoli_count: float, num_qubits: int, extra_qubits: int) -> float:
+    """Toffolis a rewrite adding `extra_qubits` must remove to leave the dqi cost unchanged."""
+    return toffoli_count * (1 - (num_qubits / (num_qubits + extra_qubits)) ** 2)
 
 
 def lambda_eff(e_gap_ha: float, lcu_lambda: float) -> float:
@@ -802,6 +823,11 @@ def blend_factor(cost: float, reference_cost: float) -> float:
     if cost <= 0 or reference_cost <= 0:
         raise ValueError(f"costs must be positive, got {cost} against {reference_cost}")
     return (reference_cost / cost) ** (1 / len(TASKS))
+
+
+def blend_gain(blend: float, cost: float, before: float) -> float:
+    """Blend points gained by moving one task's cost from `before` to `cost`."""
+    return blend * (blend_factor(cost, before) - 1)
 
 
 def score(costs: Mapping[str, float], calibration: MetricCalibration) -> float:

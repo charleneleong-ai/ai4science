@@ -343,3 +343,333 @@ experiments:
       compute.
     verdict: KEEP
     pr: 104
+  - name: r4-cheaper-j5-loader-synthesis
+    date: 2026-11-06
+    baseline: >-
+      the plateau's J=5 ANGLE family, 4,168 Toffolis per pass: per circuit an 80-AND monomial
+      cache plus 178 / 199 / 221 product Toffolis (odd k >= 5 / even k >= 4 / k = 0..3)
+    gate: >-
+      a family cheaper than 4,168 per pass, exact by our own GF(2) simulation forward, in
+      reverse and from a zeroed register, with every screened chemistry constraint passing
+    result: >-
+      **The construction is public and the plateau is its tuned output.** The SOTA sweep traced
+      the loaders to Lera's (marculera) `tensorqrom.py` (Apache-2.0): the low 4 address bits'
+      monomials (11 ANDs) and the high bits' (69) are cached, and each product Toffoli covers a
+      rank-2 term of the word table's mixed ANF tensor (15 x 76 x 35), fanned out to an output
+      set by CNOTs. Five probes, none of which clears the gate:
+      (1) **No redundant AND**: none of the 4,168 products is in the XOR span of the qubits live
+      when it fires, over all 2,048 selection values or over only the 1,220 legal ones.
+      (2) **The plateau sits at the generic count**: a rank-2 product has ~212 degrees of
+      freedom, so a generic 39,900-entry tensor needs ~188 products; the plateau uses 178 on
+      odd circuits. A 60-second Kauers-Moosbauer flip walk took rank 425 to 419 only.
+      (3) **The vendored planner gives 277 ANDs on circuit 13 against the plateau's 258**,
+      exact under our simulator -- the plateau's 19 extra ANDs of tuning come from kernel
+      relations and search we have not reproduced.
+      (4) **A wider low cache is far worse**: lowbits 5 gives 495 and lowbits 6 gives 958 on
+      circuit 13; the planner's sharing heuristic does not survive the larger feature space.
+      (5) **The product counts are set by coded bits**: deltas k >= 4 have bit 0 affine on
+      every 16-address block, odd k >= 5 bit 1 too, worth ~22 products per plane. Extending
+      bit 0 to circuits 1..3 flips 4,382 of 18,300 entries by one LSB and is **rejected by the
+      screen: Hamiltonian error 1.046 against 0.02**, lambda_eff 48.29 -> 60.25 -- batches 0..2
+      hold the Givens tree's root edges.
+      Dead angle words (rotations acting on zero amplitude, replayed from the verifier's own
+      recurrence) are 1,654 of 91,500 entries, scattered single cells; the public trend for
+      exploiting them is -1 to -7 Toffolis per circuit.
+      Not established: what the plateau's kernel-relation search does exactly, or whether a
+      decomposition search seeded from its own circuits finds products the planner missed.
+      Cost: ~4 CPU-hours, no submissions.
+    verdict: DISCARD
+    pr: 105
+  - name: r5-price-the-public-best-shape
+    date: 2026-11-07
+    baseline: >-
+      our submitted 23.18119 blend; dfthcsos (R, B, C) = (8, 143, 60) at lambda_eff 48.293,
+      T 16,266 (loaders 8,336), Q 430, cost 3.3778e8 (ratio 9.934)
+    gate: >-
+      a shape whose dfthcsos cost, measured by the official verifier on real circuits rather than
+      modelled, is below ours by more than seed noise
+    result: >-
+      **The public best is not (9, 143, 40): it is (8, 143, 44), and it beats us on every
+      task.** The (9, 143, 40) file in the compact-pipeline release is a raw intermediate (U and W,
+      no angle words); priced from the heuristic alone it needs lambda_eff <= 49.5-50.8 to beat
+      ours. Heliosli's public notebook output (`the-dataset-is-public-now-enjoy` v20) re-verified
+      here at **24.94165**, all three PASS: dfthcsos lambda_eff 46.893 (error_1 and error_2 both at
+      the 0.02 bound), T 14,966 = heuristic 6,662 + loaders 8,304, Q 427, cost 2.9967e8 (ratio
+      11.198, -11.3% vs ours); invsqrt 97,745 (21.247, -2.9%); dqi 3.7475e11 (65.215, -6.8%).
+      Swapping one part alone: dfthcsos 24.125, dqi 23.730, invsqrt 23.412. The chemistry gain is
+      C = 44 against 60 (heuristic T -1,268) and lambda_eff -2.9%; the loaders are 32 Toffolis
+      cheaper only. Provenance per the notebook: dfthcsos table and circuits from syed3000's
+      Apache-2.0 notebook, weights refined from ozertuu's v5, which come from a dataset whose
+      licence is "other" -- unresolved before any reuse.
+      Not established: whether 25.0 is reachable from 24.94 (0.23% in blend, a 0.7% cut in the product of the three costs) or what
+      licence the refined weights carry.
+      Cost: ~3 CPU-minutes, no submissions.
+    verdict: KEEP
+    pr: 105
+  - name: r6-assemble-the-apache-public-best
+    date: 2026-11-08
+    baseline: our submitted 23.18119 blend (submission 57834335)
+    gate: >-
+      every part traced to a source that states Apache-2.0 (or is a public Kaggle notebook), byte
+      hashes matching the source's own, all three official verifiers PASS locally, and a local
+      blend above ours by more than seed noise
+    result: >-
+      **Assembled at 24.94110 locally (x1.0759 over 23.18119), every part on an Apache-2.0 path.**
+      Licence check: Heliosli's dataset is Apache-2.0, but its notebook routes all three parts
+      through ahmedberatozer/vqcc-v23-portfolio (licence "other"); maoxin123's notebook, the
+      upstream those parts were refit from, states "The code and weights here are Apache-2.0" and
+      builds only on public notebooks (syed3000 Apache-2.0, yoyobar, daifanhao). Its output
+      re-verifies here at 24.94110 against its own 24.94109: invsqrt c17971af 21.2465, dqi
+      b4bbf86d 65.2123, dfthcsos (8, 143, 44) 11.1977. Heliosli's +0.00055 is not worth the
+      "other" hop. Provenance in v2-candidate-parts.yaml. The competition rules allow public
+      external data and code shared with all participants. Not submitted yet.
+      Not established: the leaderboard score (maoxin123's notebook title reports LB 24.94).
+    verdict: KEEP
+    pr: 105
+  - name: v3-apache-parts-frontier
+    date: 2026-11-12
+    score: 25.36626
+    submission: 58252192
+    baseline: our 23.18119 (submission 57834335), rank 249-252 of 1,756 on 2026-10-31
+    gate: >-
+      every part Apache-2.0 with licence evidence in the parts manifest, byte hashes matching it,
+      all three official verifiers PASS locally with costs equal to the manifest's, and a local
+      blend above our best by more than seed noise
+    result: >-
+      **Leaderboard 25.36626, exactly the local verifier's 25.36626 (x1.0943 over 23.18119).**
+      Before submitting, a check of the newest public notebooks showed the 2026-11-04 candidate
+      (r6, 24.94110) was stale: public notebooks now claim up to LB 25.367. Rather than copy one,
+      we took the cheapest file per task from manwithacat/vqcc-apache-public-circuits (Apache-2.0,
+      updated 2026-11-11, per-part licence evidence): invsqrt 6c6a734d (manwithacat HW-25, 22.1255),
+      dqi bb4287e7 (Atakan Aldemir, 65.4149), chemistry e0a80288 (prvsiyan's refit on maoxin123's
+      v22 loaders, 11.2771; the npz f21b8a87 is the one Asterios Panoras's 25.367 notebook uses).
+      Rank 232-248 of 2,869 (17 teams share the score); leader 29.45296 (x1.16 on score, x1.57 on
+      the product of the cost ratios); median 24.594; 1,157 teams above 25, so 25 is no longer an
+      escape band. Provenance in 58252192-parts.yaml. As before, none of these circuits are ours.
+      Not established: what the teams above 27 do that is not public.
+    verdict: PROMOTE
+    pr: 105
+  - name: r7-invsqrt-lookup-redesign
+    date: 2026-11-18
+    baseline: >-
+      6c6a734d (Q 62, C 1,513.93, cost 93,863), whose 167-Toffoli lookup the redesign model priced
+      at 0.652 per entry
+    gate: >-
+      a calibrated in-place synthesis of the redesign's 512-entry table at <= ~231 Toffolis, the
+      budget for the -11.85% that the forum's 25.1x needs
+    result: >-
+      lookup_synth.InPlaceLookup, the two-phase strategy decoded from 6c6a734d's CCX trace, takes
+      225-227 CCX on 6c6a734d's own table (it uses 167) and 515-517 on REDESIGN's 512 x 29, every
+      circuit replayed on all entries. Even at 6c6a734d's rate the redesign's table costs ~380,
+      so the redesign models at about -2.7% at best and loses (+5.7%) as built. Closes the
+      lookup-redesign route only: the public invsqrt line has since reached Q 44 by another one
+      (v4-apache-parts-frontier). Cost: ~3 CPU-hours, no submissions.
+    verdict: DISCARD
+    pr: 105
+  - name: v4-apache-parts-frontier
+    date: 2026-11-19
+    score: 28.18862
+    submission: 58528892
+    baseline: our 25.36626 (submission 58252192)
+    gate: the same as v3-apache-parts-frontier
+    result: >-
+      **Leaderboard 28.18862 (x1.1113 over 25.36626), against 28.23174 locally.** The public
+      frontier moved +11% in a week (manwithacat's 2026-11-18 briefing, discussion 760157: top
+      31.617, gold line 28.753, median 25.150), so v3 sat below the median. Cheapest Apache-2.0
+      file per task from manwithacat/vqcc-apache-public-circuits v136: invsqrt d0227f3c (maoxin123,
+      Q 44, 74,405.7, ratio 27.91), dqi e208d350 (Ertugrul Ozer, Q 890, 3.4525e11, 70.79), chemistry
+      6a094aa9 (Alex Ahern, (8, 143, 44), T 14,706, 2.9464e8, 11.39). Hashes match the manifest;
+      every verifier cost matches our cost model. The leaderboard sits 1,527 ppm below local,
+      exactly the one-failed-shot dqi step measured earlier, so it is dqi draw noise, not a bad
+      part. Provenance in 58528892-parts.yaml. None of these circuits are ours.
+      Rank 575-588 of 3,355 (14 teams share the score) in the 2026-11-19T00:16Z snapshot
+      (leaderboard-2026-11-19.json): leader 31.620, gold line (rank 16) 28.824, median 25.151.
+      Not established: how the leader's x1.12 over public splits across the tasks.
+    verdict: PROMOTE
+    pr: 105
+  - name: dqi-closing-holds
+    date: 2026-11-19
+    baseline: >-
+      e208d350 (v4 dqi), 48 G2 draws: 19 failed shots (31 / 15 / 2 draws at 0 / 1 / 2), mean
+      cost 3.458707e11 against 3.452525e11 clean, so failures cost +0.179% in expectation
+    gate: G2, after a reach check
+    result: >-
+      Discussion 759760's open patch -- hold a closing's 15-AND product on a second clean idle
+      wire so its recomputation becomes a CX (686 Toffolis in GrantPrater's 575b043f) -- reaches
+      18 Toffolis in our part. Of 330 CCX that recompute a product with unchanged controls, only
+      18 have a clean wire idle across the gap (all q889); 575b043f has none of its 145. That is
+      0.005% of dqi cost, about +0.0005 on the blend, so no rewrite was built. The other lever,
+      a guard for the lost shots, is closed too. Re-running every lost shot stage by stage
+      (scripts/dqi_flags.py) reproduces all 19, and in 13 a decoder word that no passing shot ever
+      zeroes is zero at the start of a forward step (11 of them a 24-qubit word in raw_query_prefix),
+      before the step that then fails to uncompute: GrantPrater's zero-word class, located. A guard
+      could recover those 13, 0.12% of dqi cost or about 448 Toffolis, but the words are qubits, so
+      its zero test runs coherently on every shot: about 11 Toffolis a step on a held subfield norm,
+      x 35 steps = 385, before any fallback. Net at best +0.0016 on the blend. Record in
+      e208d350-draws.yaml.
+    verdict: DISCARD
+    pr: 105
+  - name: v5-apache-parts-frontier
+    date: 2026-11-30
+    score: 28.23775
+    submission: 59104855
+    baseline: our 28.18862 (submission 58528892)
+    gate: the same as v3-apache-parts-frontier
+    result: >-
+      **Leaderboard 28.23775 against 28.23776 locally: a clean dqi draw.** Two newer public parts
+      on v4's chemistry: invsqrt acc7b9c86b4f (maoxin123 v6, 74,361.7, ratio 27.93) and dqi
+      4471b4933c18 (Leo Tang, on Koushik Rudra's measure-outs and Ertugrul Ozer's merge, 3.4524e11,
+      70.79). Provenance in 59104855-parts.yaml. Submitted 11 days after it was verified, by which
+      time the public frontier had moved to about 33.31, so it ranked about 1,628 of 3,927 on
+      2026-11-30.
+    verdict: KEEP
+    pr: 105
+  - name: v6-apache-parts-frontier
+    date: 2026-12-03
+    score: 33.22026
+    submission: 59292227
+    baseline: our 28.23775 (submission 59104855)
+    gate: the same as v3-apache-parts-frontier, plus a 24-draw dqi probe
+    result: >-
+      **Leaderboard 33.22026 against 33.31416 locally: the dqi file lost two shots on the board.**
+      Cheapest Apache-2.0 part per task in the 2026-11-29 manifest (scripts/parts_frontier.py):
+      invsqrt fb9f8e5aa5ce (maoxin123, Q 37, 60,639.9, ratio 34.25), dqi dbb2ada3a4da (Atakan
+      Aldemir on the Entangled Team decoder, 3.0503e11, 80.12), chemistry 7e1d1d91fe04 (Atakan
+      Aldemir, 2.4904e8, 13.47). The probe (24 salted draws, scripts/dqi_draws.py) lost 0 / 1 / 2
+      shots in 14 / 9 / 1 draws, +0.208% in expectation; the board draw was the two-shot one
+      (-0.282% on the blend, the probe's two-shot draw to the digit). The board seeds from the
+      file hash, so this dqi file is now known bad on the public board. Provenance in
+      59292227-parts.yaml. Rank about 1,506 of 4,274 on 2026-12-06, the frontier having moved on
+      to about 33.623 while it waited for approval.
+    verdict: KEEP
+    pr: 105
+  - name: v7b-apache-parts-frontier
+    date: 2026-12-06
+    score: 33.62311
+    submission: 59416167
+    baseline: our 33.22026 (submission 59292227)
+    gate: the same as v3-apache-parts-frontier, and a dqi file not known to lose shots on the board
+    result: >-
+      **Leaderboard 33.62311 against 33.62297 locally: a clean dqi draw.** Cheapest Apache-2.0
+      part per task in the 2026-12-03 manifest, except dqi: invsqrt 19ac00a3612d (Ertugrul Ozer,
+      Q 36, 60,127.8, ratio 34.54), chemistry 7961b0d6d9ae (manwithacat Hedge Wizardry HW-32 on
+      goodpjw2008's v53 weights, 2.4430e8, 13.74), and dqi 3bfc0146d522 (goodpjw2008, 3.0503e11,
+      80.12) in place of v6's dbb2ada3a4da, whose board draw loses two shots. v7, the same set
+      with dbb2ada3a4da, was built and verified at 33.62287 but never submitted. Provenance in
+      59416167-parts.yaml. Rank 806-808 of 4,274 (3 teams share the score) in the
+      2026-12-06T01:41Z snapshot (leaderboard-2026-12-06.json): leader 35.361, gold line (rank 16)
+      33.842, rank 100 33.627. The parts market tops out at 33.62318, so ranks above about 800
+      need circuits nobody has published.
+    verdict: PROMOTE
+    pr: 105
+  - name: r8-dqi-rewrite-reach
+    date: 2026-12-06
+    baseline: >-
+      v7b's dqi part 3bfc0146d522 (goodpjw2008; Q 900, mean Toffoli 316,116.6 of 318,962 static,
+      cost 3.0503e11), and one lost board shot (+0.459% dqi cost, 0.051 on the blend) as the
+      smallest gain a submission can resolve
+    gate: a reach check before building any rewrite search (RL, MCTS or beam over local moves)
+    result: >-
+      **Local rewrite search cannot move this part: its best case is +0.0033 on the blend, a
+      fifteenth of one lost shot.** One streamed pass over all 97,486,121 instructions
+      (scripts/dqi_rewrite_reach.py, about 40 s) classifies every one of the 318,962 Toffoli-like
+      gates (312,246 CCX, 6,716 CCZ). No identical CCX pair cancels with its target untouched and
+      its controls unwritten, and no CCZ pair cancels with its wires unwritten; no CCX target is
+      reset unread or left unread outside a register; at most 94 CCX recompute a product with
+      unchanged controls (0.029%, counted with no spare-wire check, so an upper bound). Relabelling
+      wires saves no qubit: all 900 are dirty at once (dirty from first touch to the next HMR or
+      R), so the Q^2 term has no slack a local move can reach. 51,028 Toffolis sit in condition
+      blocks, but shots run 316,117 of 318,962 on average, so conditioning already skips only
+      0.9%. The public line is locally clean; what separates it from the 35.36 leader must be a
+      different construction, which a rewrite policy does not search.
+      Not established: qubits uncomputed back to zero without a reset count as live here, so a
+      liveness analysis that tracks values could still find Q slack.
+    verdict: DISCARD
+    pr: 105
+  - name: r9-dqi-stage-split
+    date: 2026-12-06
+    baseline: >-
+      v7b's dqi part 3bfc0146d522 (Q 900, 318,962 static Toffolis); the survey
+      (reports/2026-12-06-dqi-construction-survey.md) set the gate for ACC1, David Pilny's shared
+      denominator (author-reported -31.6k Toffolis for +24 qubits on another tree): build only if
+      the reverse pass carries >= 16.2k reverse-only Toffolis, 25k for margin
+    gate: the survey's ACC1 threshold, and a best case above the +0.22 gap to the gold line
+    result: >-
+      **ACC1 is not worth building on the 900-qubit decoder: its best case is +0.17 on the blend,
+      below the gold gap, and about zero once its own work is added back.** One streamed pass
+      (scripts/dqi_stage_split.py) cuts the Toffoli stream into kernels and finds the position scan
+      as the longest run of isolated Toffolis: forward pass 126,866, scan 44,286 (4,026 steps of 11,
+      all measurement-conditioned), reverse pass 147,810. Kernel shapes (Toffolis, control wires,
+      target wires) identify GF(2^12) multiplies -- 42 Toffolis on two 12-bit inputs into 12
+      outputs, singly or batched -- at 94.1k, GF(2^6)-shaped blocks at 8.2k and isolated Toffolis
+      at 57.0k; the 355 blocks of exactly 99 Toffolis touch only ~16 control and 6-7 target wires,
+      so they are not 24-bit multiplies on this footprint, and they stay with the other 158.3k
+      unattributed (by size alone they would read as 39.2k of GF(2^24) work). The
+      reverse pass carries 20,944 more Toffolis than the forward pass -- reverse-only less
+      forward-only work, so a lower bound -- above the 16,354 break-even for +24 qubits but short
+      of the 25k margin. Removing all of it at +24 qubits with nothing added is a dqi cost factor
+      of 0.9848, +0.172 on the blend; on Pilny's own tree ACC1 added back about a quarter of what
+      it removed, which here is break-even. The passes do not mirror wire for wire (149,442 of
+      186,922 Toffoli triples occur once; the circuit moves data with 557k SWAPs, 313k
+      classically conditioned), so the excess is read from kernel shapes: the forward pass uses a
+      26-Toffoli kernel on two 12-bit inputs 603 times against 74 in reverse, while the reverse
+      pass uses full 42-Toffoli GF(2^12) multiplies (112 standalone against 7) and GF(2^6)-sized
+      kernels the forward pass lacks ((42, 14 controls, 6 targets) 94 against 11). Record in
+      3bfc0146d522-split.json.
+      Not established: whether the reverse pass could undo with the forward pass's 26-Toffoli
+      kernel instead of 42 (about 185 blocks, ~3k Toffolis, ~+0.1 blend, if that kernel is even the
+      same operation); which of the excess ACC1 would actually remove; the inverse-kernel total.
+    verdict: DISCARD
+    pr: 105
+  - name: r10-invsqrt-19ac-anatomy
+    date: 2026-12-06
+    baseline: >-
+      19ac00a3612d (Ertugrul Ozer SOTA Apex v97; the public invsqrt frontier in the 2026-12-05
+      RezOps briefing, three newer files tie it): Q 36, C 1,670.22 = Toffolis 1,433.25 per shot
+      (1,762 static) + 33 rotations at 28.59 T, cost 60,127.8
+    gate: >-
+      a lever worth the gold gap: +0.18 to +0.22 blend, i.e. a 1.6-1.9% invsqrt cut (~26-33 C, or
+      one qubit, which is 2.78% and +0.315)
+    result: >-
+      **The two cheap levers are closed; what is left is the arithmetic.** Qubits: liveness over
+      16,384 inputs (scripts/invsqrt_liveness.py) reaches all 36 in 6,511 of 32,179 steps, spread
+      over 156 windows covering the whole circuit, so no relabelling or local reordering frees
+      one; the input holds 22 (q0-q21), leaving 14 of work. Rotations: 29 bit-serial kicks at
+      2^-3..2^-31, each weight once, plus 4 tuned tail rotations near 2^-32..2^-35 whose phases
+      (1.3e-11 to 1.2e-10 turns) are the size of tol(max_x) = 3.4e-11, so none can go. Margin:
+      the error profile over all 3,133,452 inputs (scripts/invsqrt_error_profile.py) reproduces
+      eps 3.035e-13; 105,212 inputs use more than half their tolerance and 112 more than 90%, so
+      fixing the 1,000 tightest frees 7.0 C (0.42%), and even a perfect margin is bounded by
+      tol(max_x) at 15.7 C (0.94%, +0.105). Static Toffolis by stage: shifter in 76, loop A
+      (instructions 7,000-8,456 repeat 13x112, an 8-CCX ripple add/subtract with measured carries
+      and a conditional complement) 544, kick 126, loop B (14,000-21,044 repeat 12x587, 19 of 24
+      CCX conditioned) 647 with 462 conditioned, tail 316, shifter out 53 (54 CSWAP in all).
+      Run outputs in ~/quantum-compilation-data/runs/invsqrt-{liveness,error-profile}/19ac00a3612d.
+      Not established: what recurrence loops A and B implement, and whether a cheaper one fits
+      the same 14 work qubits; whether loop B's conditioned fixups can be avoided.
+    verdict: KEEP
+    pr: 105
+  - name: r11-invsqrt-19ac-uncompute-budget
+    date: 2026-12-06
+    baseline: 19ac00a3612d, Q 36, 1,433.25 Toffolis per shot, cost 60,127.8 (r10)
+    gate: the same as r10, a 1.6-1.9% invsqrt cut
+    result: >-
+      **No lever in this design reaches the gold line: its forward adders are trimmed to the
+      precision edge, and its uncompute excess pays for the 36th qubit.** The generator's own
+      description (Syed Asad Ali's 12-bit root and 25-bit divider, read from the Apache-2.0
+      dataset, not run) matches the decoded adder chain: normalisation, a growing root recurrence,
+      two truncated divisions, a higher-order stage and a 15 x 8-bit main divider, all firing on
+      every shot (621.5 per shot). scripts/invsqrt_uncompute_budget.py rewinds the uncompute
+      against it: 705.8 per shot, a mirror except the main divider (198.5 against 163.5) and the
+      root-and-divisions chain (361.1 against 317.0). 426 of the uncompute's 1,032 static
+      Toffolis are classically conditioned (179 on one outcome, 247 on several) and fire about a
+      third of the time -- the deferred phase repair that measures intermediates out instead of
+      holding them. One qubit is worth about 46 Toffolis here, so replacing the ~80 of repair by a
+      mirror at one more qubit nets about +0.03. Also found: Ertugrul Ozer's SOTA Apex v78
+      (33.62520) carries a chemistry part f39f4d3b at 244,258,992, 0.017% below ours (+0.002);
+      maoxin123 posted a 3,224-CCX chemistry loader the same day, not yet priced.
+      Not established: whether an algorithm other than root-then-divide (a table seed with a
+      Newton or series step, at this qubit count) beats 1,433 Toffolis; the earlier 62-qubit
+      redesign model (r7) priced that family well above this one.
+    verdict: DISCARD
+    pr: 105
