@@ -75,10 +75,10 @@ plateau found; the accuracy cap is what stops it going lower.
 constant of the reference Hamiltonian**: writing `D = 2Λ − E_gap` out in full cancels the
 negative eigenvalue mass and leaves `D = 2P + 2(λ_h2 − ¼ΣW²) − c0` with both leading terms
 provably non-negative, so `D ≥ −c0 = 559.132473` of our 595.73. That puts
-[`lambda_eff_floor`](src/quantum_compilation/cost.py#L269) at 46.786 against our 48.293 — the
+[`lambda_eff_floor`](src/quantum_compilation/cost.py#L273) at 46.786 against our 48.293 — the
 whole factorization search is worth **3.12%**, or **+0.243 blend** against the **+1.82** that
 25.0 needs, and the floor is unreachable at that. **DISCARDed before any compute was spent.**
-[`vqcc chem`](src/quantum_compilation/cli.py#L175) prints the headroom on every run; the
+[`vqcc chem`](src/quantum_compilation/cli.py#L462) prints the headroom on every run; the
 derivation, its numerical verification and the literature sweep behind it are in
 [`reports/2026-11-02-thc-factorization-sota.md`](reports/2026-11-02-thc-factorization-sota.md).
 
@@ -101,7 +101,7 @@ registers (`J = 5` × `brot = 8`). Everything but the ANGLE row is closed-form i
 99.999% of the 20 mHa cap. The ANGLE Toffolis are the simulated mean of circuits the submitter
 writes, so cheaper loaders for the *same* words score better at *identical* accuracy.
 
-[`vqcc shape`](src/quantum_compilation/cli.py#L476) prices it: one Toffoli is **+0.000475
+[`vqcc shape`](src/quantum_compilation/cli.py#L493) prices it: one Toffoli is **+0.000475
 blend**, one qubit **+0.017998** (38× a Toffoli, `Q` being 38× smaller). Reaching 25.0 needs
 **20.28% off the chemistry cost** — 3,298 Toffolis, 87 qubits, or any mix. From the free share
 alone that is a **39.6% cheaper ANGLE family**.
