@@ -52,6 +52,16 @@ wires dirty at once: a best case of +0.0033 on the blend against the 0.051 one l
 costs ([`3bfc0146d522-reach.json`](docs/experiments/3bfc0146d522-reach.json)). The public part is
 locally clean, so the gap to the leader is a different construction, not missed peepholes.
 
+**2026-12-06 — the one new dqi construction worth pricing, ACC1, does not pay on our decoder**
+(verdict `r9-dqi-stage-split`; survey [`2026-12-06-dqi-construction-survey.md`](reports/2026-12-06-dqi-construction-survey.md)).
+No published decoder beats the public 900-qubit line. A stage split of our part
+([`scripts/dqi_stage_split.py`](scripts/dqi_stage_split.py),
+[`dqi_stages.py`](src/quantum_compilation/dqi_stages.py)) puts 126,866 Toffolis in the forward
+pass, 44,286 in the position scan (4,026 steps of 11) and 147,810 in the reverse pass. The
+reverse pass's 20,944 extra Toffolis are all a shared-denominator rewrite could remove; at its
++24 qubits that is +0.17 on the blend at best, below the 0.22 to the gold line
+([`3bfc0146d522-split.json`](docs/experiments/3bfc0146d522-split.json)). DQI stays last.
+
 **2026-11-19 — submitted v4: leaderboard 28.18862 (×1.111 over v3).** The public frontier moved
 +11% in a week. Cheapest Apache-2.0 file per task from the parts dataset (v136): invsqrt `d0227f3c`
 (Q 44, ratio 27.91), dqi `e208d350` (Q 890, 70.79), chemistry `6a094aa9` (11.39). Provenance in

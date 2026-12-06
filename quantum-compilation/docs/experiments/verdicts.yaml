@@ -586,3 +586,38 @@ experiments:
       liveness analysis that tracks values could still find Q slack.
     verdict: DISCARD
     pr: 105
+  - name: r9-dqi-stage-split
+    date: 2026-12-06
+    baseline: >-
+      v7b's dqi part 3bfc0146d522 (Q 900, 318,962 static Toffolis); the survey
+      (reports/2026-12-06-dqi-construction-survey.md) set the gate for ACC1, David Pilny's shared
+      denominator (author-reported -31.6k Toffolis for +24 qubits on another tree): build only if
+      the reverse pass carries >= 16.2k reverse-only Toffolis, 25k for margin
+    gate: the survey's ACC1 threshold, and a best case above the +0.22 gap to the gold line
+    result: >-
+      **ACC1 is not worth building on the 900-qubit decoder: its best case is +0.17 on the blend,
+      below the gold gap, and about zero once its own work is added back.** One streamed pass
+      (scripts/dqi_stage_split.py) cuts the Toffoli stream into kernels and finds the position scan
+      as the longest run of isolated Toffolis: forward pass 126,866, scan 44,286 (4,026 steps of 11,
+      all measurement-conditioned), reverse pass 147,810. Kernel shapes (Toffolis, control wires,
+      target wires) identify GF(2^12) multiplies -- 42 Toffolis on two 12-bit inputs into 12
+      outputs, singly or batched -- at 94.1k, GF(2^6)-shaped blocks at 8.2k and isolated Toffolis
+      at 57.0k; the 355 blocks of exactly 99 Toffolis touch only ~16 control and 6-7 target wires,
+      so they are not 24-bit multiplies on this footprint, and they stay with the other 158.3k
+      unattributed (by size alone they would read as 39.2k of GF(2^24) work). The
+      reverse pass carries 20,944 more Toffolis than the forward pass -- reverse-only less
+      forward-only work, so a lower bound -- above the 16,354 break-even for +24 qubits but short
+      of the 25k margin. Removing all of it at +24 qubits with nothing added is a dqi cost factor
+      of 0.9848, +0.172 on the blend; on Pilny's own tree ACC1 added back about a quarter of what
+      it removed, which here is break-even. The passes do not mirror wire for wire (149,442 of
+      186,922 Toffoli triples occur once; the circuit moves data with 557k SWAPs, 313k
+      classically conditioned), so the excess is read from kernel shapes: the forward pass uses a
+      26-Toffoli kernel on two 12-bit inputs 603 times against 74 in reverse, while the reverse
+      pass uses full 42-Toffoli GF(2^12) multiplies (112 standalone against 7) and GF(2^6)-sized
+      kernels the forward pass lacks ((42, 14 controls, 6 targets) 94 against 11). Record in
+      3bfc0146d522-split.json.
+      Not established: whether the reverse pass could undo with the forward pass's 26-Toffoli
+      kernel instead of 42 (about 185 blocks, ~3k Toffolis, ~+0.1 blend, if that kernel is even the
+      same operation); which of the excess ACC1 would actually remove; the inverse-kernel total.
+    verdict: DISCARD
+    pr: 105

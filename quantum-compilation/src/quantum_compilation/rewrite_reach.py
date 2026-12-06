@@ -16,9 +16,10 @@ each:
 - `conditioned`: CCX or CCZ inside a condition block or carrying an `if`, which a shot runs only
   sometimes (the verifier scores the per-shot mean); none of the patterns above count them.
 
-The write rule and syndrome registers are `dqi_ir`'s. The text is 3+ GB for a current dqi part,
-too much to build `dqi_ir.CircuitColumns` from, so `stream_lines` pipes it through a FIFO from a
-separate process (kickmix's `to_file` holds the GIL, so a reader thread deadlocks).
+The text parser (`dqi_ir.gates`), write rule and syndrome registers are `dqi_ir`'s. The text is
+3+ GB for a current dqi part, too much to build `dqi_ir.CircuitColumns` from, so `stream_lines`
+pipes it through a FIFO from a separate process (kickmix's `to_file` holds the GIL, so a reader
+thread deadlocks).
 """
 
 from __future__ import annotations
@@ -28,13 +29,13 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterable, Iterator
+from itertools import chain
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from quantum_compilation.dqi_ir import CLEANING, OPCODE, syndrome_wires, written
+from quantum_compilation.dqi_ir import CLEANING, OPCODE, Declarations, gates, written
 from quantum_compilation.submission import Op
 
-GATES = frozenset({"X", "Z", "CX", "CZ", "SWAP", "CCX", "CCZ", "CSWAP", "HMR", "R", "NEG"})
 WRITER = "import kickmix as km, sys; km.Circuit.from_file(sys.argv[1]).to_file(sys.argv[2])"
 Pair = tuple[int, int]
 
@@ -65,27 +66,26 @@ class RewriteReach:
     peak_live: int = 0
     num_qubits: int = 0
     _index: int = field(default=0, init=False, repr=False)
-    _depth: int = field(default=0, init=False, repr=False)
     _dirty: set[int] = field(default_factory=set, init=False, repr=False)
     _last_write: dict[int, int] = field(default_factory=dict, init=False, repr=False)
     _last_pair: dict[Pair, int] = field(default_factory=dict, init=False, repr=False)
     _last_ccz: dict[tuple[int, ...], int] = field(default_factory=dict, init=False, repr=False)
     # target -> (index, controls) of the CCX that last wrote it, while nothing has touched it since
     _pending: dict[int, tuple[int, Pair]] = field(default_factory=dict, init=False, repr=False)
-    _registers: dict[str, str] = field(default_factory=dict, init=False, repr=False)
-    _appended: list[tuple[int, str]] = field(default_factory=list, init=False, repr=False)
-    _register_qubits: set[int] = field(default_factory=set, init=False, repr=False)
 
     COUNTS = ("toffolis", "cancelling", "recomputed", "discarded", "conditioned", "peak_live",
               "num_qubits")
 
     @classmethod
     def scan(cls, lines: Iterable[str]) -> RewriteReach:
-        reach = cls()
-        for line in lines:
-            reach.feed(line)
-        reach.resolve_syndrome()
-        reach.discarded += len(reach._pending.keys() - reach._register_qubits)  # never read again
+        reach, declarations = cls(), Declarations()
+        ops = gates(lines, declarations)
+        first = next(ops, None)  # the declarations precede every gate, so they are complete now
+        for q in declarations.syndrome:
+            reach.touch(q, dirty=True)  # syndrome-input wires are dirty from the start
+        for op in chain([first], ops) if first else ():
+            reach.gate(op)
+        reach.discarded += len(reach._pending.keys() - declarations.qubits)  # never read again
         return reach
 
     @property
@@ -95,28 +95,6 @@ class RewriteReach:
     def counts(self) -> dict[str, int]:
         return {name: getattr(self, name) for name in self.COUNTS}
 
-    def feed(self, line: str) -> None:
-        if line.startswith("BIT_") or not line.strip():
-            return
-        name, *args = line.split()
-        if name in GATES:
-            self.gate(name, args)
-        elif name == "PUSH_CONDITION":
-            self._depth += 1
-        elif name == "POP_CONDITION":
-            self._depth -= 1
-        elif name == "REGISTER":
-            self._registers[args[0]] = line.split('"')[1]
-        elif name == "APPEND_TO_REGISTER" and args[0].startswith("q"):
-            self._appended.append((int(args[0][1:]), args[1]))
-
-    def resolve_syndrome(self) -> None:
-        """Syndrome-input wires are dirty from the start; the declarations precede every gate."""
-        self._register_qubits.update(q for q, _ in self._appended)
-        for q in syndrome_wires(self._appended, self._registers):
-            self.touch(q, dirty=True)
-        self._appended.clear()
-
     def touch(self, q: int, dirty: bool) -> None:
         self.num_qubits = max(self.num_qubits, q + 1)
         if not dirty:
@@ -125,11 +103,9 @@ class RewriteReach:
             self._dirty.add(q)
             self.peak_live = max(self.peak_live, len(self._dirty))
 
-    def gate(self, name: str, args: list[str]) -> None:
-        if self._appended:
-            self.resolve_syndrome()
+    def gate(self, op: Op) -> None:
         self._index += 1
-        op = Op(name, tuple(args), self._depth)
+        name = op.name
         code, qubits = OPCODE[name], list(op.qubits)
         last_ccx = {q: self._pending.pop(q) for q in qubits if q in self._pending}
         if name == "R":
