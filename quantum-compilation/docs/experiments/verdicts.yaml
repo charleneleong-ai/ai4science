@@ -621,3 +621,31 @@ experiments:
       same operation); which of the excess ACC1 would actually remove; the inverse-kernel total.
     verdict: DISCARD
     pr: 105
+  - name: r10-invsqrt-19ac-anatomy
+    date: 2026-12-06
+    baseline: >-
+      19ac00a3612d (Ertugrul Ozer SOTA Apex v97; the public invsqrt frontier in the 2026-12-05
+      RezOps briefing, three newer files tie it): Q 36, C 1,670.22 = Toffolis 1,433.25 per shot
+      (1,762 static) + 33 rotations at 28.59 T, cost 60,127.8
+    gate: >-
+      a lever worth the gold gap: +0.18 to +0.22 blend, i.e. a 1.6-1.9% invsqrt cut (~26-33 C, or
+      one qubit, which is 2.78% and +0.315)
+    result: >-
+      **The two cheap levers are closed; what is left is the arithmetic.** Qubits: liveness over
+      16,384 inputs (scripts/invsqrt_liveness.py) reaches all 36 in 6,511 of 32,179 steps, spread
+      over 156 windows covering the whole circuit, so no relabelling or local reordering frees
+      one; the input holds 22 (q0-q21), leaving 14 of work. Rotations: 29 bit-serial kicks at
+      2^-3..2^-31, each weight once, plus 4 tuned tail rotations near 2^-32..2^-35 whose phases
+      (1.3e-11 to 1.2e-10 turns) are the size of tol(max_x) = 3.4e-11, so none can go. Margin:
+      the error profile over all 3,133,452 inputs (scripts/invsqrt_error_profile.py) reproduces
+      eps 3.035e-13; 105,212 inputs use more than half their tolerance and 112 more than 90%, so
+      fixing the 1,000 tightest frees 7.0 C (0.42%), and even a perfect margin is bounded by
+      tol(max_x) at 15.7 C (0.94%, +0.105). Static Toffolis by stage: shifter in 76, loop A
+      (instructions 7,000-8,456 repeat 13x112, an 8-CCX ripple add/subtract with measured carries
+      and a conditional complement) 544, kick 126, loop B (14,000-21,044 repeat 12x587, 19 of 24
+      CCX conditioned) 647 with 462 conditioned, tail 316, shifter out 53 (54 CSWAP in all).
+      Run outputs in ~/quantum-compilation-data/runs/invsqrt-{liveness,error-profile}/19ac00a3612d.
+      Not established: what recurrence loops A and B implement, and whether a cheaper one fits
+      the same 14 work qubits; whether loop B's conditioned fixups can be avoided.
+    verdict: KEEP
+    pr: 105
