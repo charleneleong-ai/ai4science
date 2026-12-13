@@ -43,6 +43,16 @@ def tower(
 
 
 @app.command()
+def binary(
+    scheme_path: Annotated[Path, typer.Argument(help="A GF(4) scheme, from the walker or `tower`.")],
+    out: Annotated[Path, typer.Argument(help="Where to write the GF(2) scheme, three terms per GF(4) term.")],
+) -> None:
+    scheme = Scheme.from_file(scheme_path).over_gf2()
+    scheme.to_file(out)
+    typer.echo(f"rank {scheme.rank} over GF(2) for GF(2^{scheme.n}), written to {out}")
+
+
+@app.command()
 def verify(paths: Annotated[list[Path], typer.Argument(help="Scheme files written by the walker.")]) -> None:
     """Checks the field axioms rather than one basis, so tower-basis schemes verify too."""
     for path in paths:

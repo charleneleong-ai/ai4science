@@ -76,3 +76,11 @@ class TestBasisFreeCheck:
         scheme = inner_field.karatsuba_square(inner_field.schoolbook())
         assert (scheme.rank, scheme.n) == (27, 6)
         assert is_field_multiplication(scheme.tensor(), 2)
+
+    @pytest.mark.parametrize("n", [2, 3])
+    def test_splitting_gf4_coordinates_keeps_the_field_and_the_toffoli_count(self, n):
+        scheme = ExtensionField(2, n).schoolbook()
+        binary = scheme.over_gf2()
+        assert (binary.m, binary.n, binary.rank) == (1, 2 * n, 3 * n * n)
+        assert binary.toffolis == scheme.toffolis
+        assert is_field_multiplication(binary.tensor(), 1)

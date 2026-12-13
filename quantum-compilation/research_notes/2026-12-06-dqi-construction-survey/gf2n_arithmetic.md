@@ -185,3 +185,9 @@ Derived (my arithmetic):
 - **Shared factors run out as the rank falls.** From the 36-term schoolbook, the walk stalled at 23–29 terms with only 1–2 flippable pairs left. Splitting a term as soon as no flip is available, under a rank ceiling of best + slack, fixed calibration: GF(2)⁶ reached the proven-optimal 15 on 2 of 2 seeds (2–6 s), and GF(4)⁵ the best-known 11 on 2 of 2 (12 s). Before the change, each managed 1 in 5 seeds per minute.
 - **From the 3 × 5 = 15 tower start (GF(4³)², Karatsuba over the walker's own 5-product GF(4³) scheme), it reaches the best-known 14 in under a second** on 5 of 8 runs, and both 14s verify (42 Toffolis, the frontier). Schoolbook starts never got below 23 at this size.
 - Running on 16 cores: slack 2, 4 and 8, a fresh seed every 10 minutes, saving only rank 13.
+
+**After 6.9 days (2026-12-13, 07:36 UTC): no 13.** About 990 seeds per core, 16 cores and 10 minutes each (≈15,800 walks, ≈1.8 × 10¹⁴ flips at ~19 M/s/core), every one sitting at 14. Negative evidence only: a random walk not finding rank 13 does not show µ₄(6) = 14, and the walk never leaves the GF(4)-linear schemes.
+
+### Search for 41 over GF(2) (launched 2026-12-13, 07:39 UTC)
+
+A GF(4) scheme is a special case of a GF(2) one. [`Scheme.over_gf2`](../../src/quantum_compilation/gf_tensor.py) splits each GF(4) coordinate into its 1 and ω bits and each term into its three Karatsuba products, so the rank-14 GF(4)⁶ scheme becomes a rank-42 GF(2)¹² scheme (`gf_flipgraph.py binary`), verified as a field multiplication. A walk over GF(2) can reach schemes no GF(4) scheme expands to; 41 would beat the best published µ₂(12) ≤ 42. Eight cores moved from the GF(4) search (5 slack-4 and 3 slack-8 loops kept): slack 2, 2, 2, 4, 4, 4, 8, 8, from seed 2001, saving only rank 41 to `out_gf2/`.

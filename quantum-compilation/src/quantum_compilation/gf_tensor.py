@@ -82,6 +82,23 @@ class Scheme:
         terms = GF4_MUL[products[..., None], self.w[:, None, None, :]]
         return np.bitwise_xor.reduce(terms, axis=0)
 
+    def over_gf2(self) -> Scheme:
+        """The same multiplication over GF(2), each GF(4) coordinate split into its 1 and ω bits:
+        x·y = (x0·y0 + x1·y1) + (x0·y0 + (x0 + x1)(y0 + y1))·ω, so each term becomes three, landing
+        on ω² = 1 + ω, 1 and ω times its output."""
+        if self.m == 1:
+            return self
+
+        def forms(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # the 1 and ω parts of x·a
+            xw = GF4_MUL[x, 2]  # a_k = a_k0 + a_k1·ω, so a_k1 is weighted by x_k·ω
+            return np.hstack([x & 1, xw & 1]), np.hstack([x >> 1, xw >> 1])
+
+        (u0, u1), (v0, v1) = forms(self.u), forms(self.v)
+        u, v = np.vstack([u0, u1, u0 ^ u1]), np.vstack([v0, v1, v0 ^ v1])
+        outputs = [GF4_MUL[c, self.w] for c in (3, 1, 2)]  # coordinate k's 1 bit at k, its ω bit at n + k
+        w = np.vstack([np.hstack([x & 1, x >> 1]) for x in outputs])
+        return Scheme(1, u, v, w)
+
     def to_file(self, path: Path) -> None:
         rows = (" ".join("".join(map(str, vec)) for vec in term) for term in zip(self.u, self.v, self.w))
         path.write_text(f"{self.m} {self.n} {self.rank}\n" + "\n".join(rows) + "\n")
