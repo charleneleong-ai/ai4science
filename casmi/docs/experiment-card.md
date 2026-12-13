@@ -1,8 +1,10 @@
 # Experiment card — CASMI 2026 molecule identification
 
 Pattern: [*A generated protein is not a result*](https://rewirebio.io/blog/a-generated-protein-is-not-a-result/),
-applied to a retrieve-and-rank campaign. Status as of 2026-12-06 (AEDT): the current best (0.517, +0.008 over 0.509,
-final pick A) is a fork of josepedrosolano's public V66AG notebook, the notebook unchanged and its private analog-code dataset swapped for a public copy, [`notebooks/fork517/fork517.ipynb`](../notebooks/fork517/fork517.ipynb);
+applied to a retrieve-and-rank campaign. Status as of 2026-12-14 (AEDT): the current best (0.531, +0.011 over 0.520, final pick A) is ozertuu's public 0.531
+notebook run byte for byte, [`notebooks/fork531/fork531.ipynb`](../notebooks/fork531/fork531.ipynb); widening its
+AN2 analog insert to all eligible molecules scored 0.528 (discarded), and two more variants are running; the best
+before it (0.517, +0.008 over 0.509) is a fork of josepedrosolano's public V66AG notebook, the notebook unchanged and its private analog-code dataset swapped for a public copy, [`notebooks/fork517/fork517.ipynb`](../notebooks/fork517/fork517.ipynb);
 the base before it (0.509, +0.017 over 0.492, final pick B) is a fork of goodpjw2008's public 0.509 notebook, unchanged except for a smoke commit run, [`notebooks/fork509/fork509.ipynb`](../notebooks/fork509/fork509.ipynb);
 a fork of ozertuu's public 0.511 notebook, [`notebooks/fork511/fork511.ipynb`](../notebooks/fork511/fork511.ipynb), scored 0.511 on 2026-11-30, inside the noise of 0.509 (KEEP, not a pick);
 the base before it (0.492, inside the noise of 0.487, final pick B until 2026-12-04) is a fork of alex chilton's public 0.492 notebook, unchanged except for a smoke commit run, [`notebooks/fork492/fork492.ipynb`](../notebooks/fork492/fork492.ipynb);
@@ -42,6 +44,27 @@ before it (0.446), an unchanged fork of the public E006 notebook,
 
 The settings were fixed by the notebook's authors before we ran it; we chose none of them. The layers were chosen
 upstream by their public scores, so the selection is not independent of the score.
+
+## Current best — neural-swap-fork, public MRR@25 0.531 (PROMOTE; final pick A)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork531` (private), kernel version 1, submission 59808513 (2026-12-13 23:30 AEDT, scored by 06:52 AEDT 14 Dec), commit [`c9d9de0`](https://github.com/charleneleong-ai/ai4science/commit/c9d9de0); reproduces the source's 0.531 |
+| source | [CASMI26 · Public LB 0.531 \| Neural Rank-1 Swap on](https://www.kaggle.com/code/ozertuu/casmi26-public-lb-0-531-neural-rank-1-swap-on) (ozertuu), byte for byte (md5 `d2037071…`), smoke commit as published |
+| method | the analog-agree-fork stack plus jnliang's e160 six-model isomer fusion (ICEBERG 0.25, GLACIER 0.25, V10 0.22, V9 0.10, CrossPhys 0.10, V11 0.08; `TOP_NEIGHBOURS = 12`), an AN2 rank-2 analog insert on the top half of eligible molecules, a weak-group snapshot rollback and a c2a neural rank-1 swap (cap 15) |
+| datasets | 23 plus the kernel `popwenman/casmi26-scorer-train-v80`; the jnliang datasets are versioned |
+| run evidence | gate `~/casmi-data/gates/gate_fork531.py`, written before the run, then **one check dropped after it** (see the gates table). Smoke run: e160 applied, 10 lists changed, 1 rank-1 moved, 0 errors; AN2 26 of 53 eligible chosen (not live in a commit run); `[strat]` weak group 270, 0 changed; c2a dry run would fire 0; VT merge failures 0; 400 rows, 12 with 25 candidates. Outputs: `~/casmi-data/kernel_outputs/fork531_v1` |
+| reading | +0.011 over 0.520 and +0.014 over 0.517: clears G1, just inside the ±0.016 noise. The four stages are measured only together. Its assets carry the same undocumented training code as every public stack, so no compliance hedge; fork509 v1 stays pick B |
+
+## Discarded — an2-all, public MRR@25 0.528 (DISCARD)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork531-an2full` (private), kernel version 1, submission 59808517 (2026-12-13 23:30 AEDT, scored by 06:52 AEDT 14 Dec), commit [`c9d9de0`](https://github.com/charleneleong-ai/ai4science/commit/c9d9de0) |
+| method | fork531 with one decoded line changed in the packed e160 cell (`_E160_CELL35_Z`, zlib + base64, no checksum): `round(0.5 * len(_an2_elig))` → `round(1.0 * len(_an2_elig))`; [`scripts/an2_share.py`](../scripts/an2_share.py) reproduces the decoded code |
+| filter, fixed before the run | `gate_fork531_an2full.py`: fork531's gate plus `an2.eligible > 0` and `chosen == eligible` |
+| run evidence | 53 of 53 eligible chosen (fork531: 26); same declared drop of the `[overlay]` check |
+| reading | −0.003 against a base that reproduces exactly: a real loss of about one molecule on the public split. Running next: share 0.25 (fork531-an2q, gate `gate_fork531_an2q.py` written before the run: `chosen == round(0.25 * eligible)`, rejects fork531's and an2full's outputs) and share 1.0 on cosmorin's 0.532 notebook (fork532-an2full) |
 
 ## Kept — overlay-icegl-fork, public MRR@25 0.520 (KEEP, inside the noise of 0.517; not a pick)
 
@@ -373,7 +396,7 @@ fragment check has none.
 
 ## Budget — every attempt in the denominator
 
-- **41 submissions, 41 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
+- **45 submissions, 45 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
   to measure noise (0.353 vs 0.356); every one is in the
   [score table](https://github.com/charleneleong-ai/ai4science/pull/80), including those not kept
   (0.049, 0.254, 0.345, 0.346), plus v18 (0.353, within noise), v19 (0.356, kept), v20 (0.354) and v21 (0.333) in
@@ -393,7 +416,11 @@ fragment check has none.
   58580239, `charyeezy/casmi-fork492d` kernel version 1, discarded). One from the 0.509 notebook: virtual-np-fork (0.509,
   58915817, kernel version 1, promoted, final pick A). One from the 0.511 notebook: three-scorer-vt-fork (0.511,
   59106726, kernel version 1, kept within the noise). One from the V66AG notebook: analog-agree-fork (0.517,
-  59302014, kernel version 2, promoted, final pick A; kernel version 1 failed its commit run and was not submitted).
+  59302014, kernel version 2, promoted, pick A until 2026-12-14; kernel version 1 failed its commit run and was not submitted).
+  One from the 0.520 notebook: overlay-icegl-fork (0.520, 59417679, kept within the noise). One reach probe:
+  analog-probe (0.103, 59422009, a measurement). One from the 0.531 notebook: neural-swap-fork (0.531, 59808513,
+  promoted, final pick A), and one variant of it, an2-all (0.528, 59808517, discarded). Two more are running:
+  fork531-an2q and fork532-an2full.
 - **One commit run Kaggle refused to accept as a submission:** fork495h, Heliosli's public "0.495" notebook
   unchanged (kernel version 1, 2026-11-17). Its commit run passed, with every base stage and overlay done, but
   `CreateCodeSubmission` returned `FAILED_PRECONDITION`: "Your Notebook uses non-versioned datasets", naming all seven
@@ -453,6 +480,10 @@ fragment check has none.
 | the V66AG fork's settings (analog `'dump'` mode, agreement weight 0.5, min pred −1, direct tau 0.80) | by its author, before we ran it | not ours; reproduced at 0.517 |
 | fork517 dataset: `ozertuu/casmi26-analog-channel` in place of the source's private analog-code dataset | **after** kernel version 1 failed (2026-12-03) | needed to run the source at all; the copy's identity with the private original is unchecked |
 | fork517 gate v2: V66AG's ENSEMBLE wording; analog dump line in place of the overlay audit; support check dropped | **after** its commit run (2026-12-03) | post hoc: the pre-registered gate named lines V66AG never prints; everything else unchanged, and it still rejects fork511's outputs |
+| fork520 gate: fork517 v2's gate plus the overlay audit line and `[icegl2]` | **before** its commit run (2026-12-06) | pre-registered; rejects fork517 v2's outputs |
+| fork531 gate: fork520's gate with `[icegl2]` replaced by e160, `[strat]`, c2 dry-run and final-file lines | **before** its commit run (2026-12-13) | pre-registered; rejects fork520's outputs |
+| fork531 and fork532 gates: the inherited formula-consensus `[overlay]` check dropped | **after** the fork531 and fork531-an2full commit runs failed on it (2026-12-13) | post hoc: neither the 0.531 nor the 0.532 notebook has that stage (0 cells mention `formula_consensus`); every other check had passed; originals kept as `*.pre_20261213` |
+| AN2 share gates (an2full: `chosen == eligible > 0`; an2q: `chosen == round(0.25 * eligible)`) | **before** each commit run (2026-12-13, 2026-12-14) | pre-registered; each rejects the other runs' outputs |
 | fork495h gate: base checked on this notebook's own stage lines | **after** its commit run (2026-11-17) | the first gate's needles were the older log's wording; not scored, so no score depends on it |
 | isomer reranker for v2: `V8 = 'BOTH'`, `RR8_ALPHA = 0.20` | **before** its run (2026-11-13) | one change per submission; small weight chosen so it can only reorder same-formula isomers; 0.487, no change; v3 lowers it to 0.15 (fixed before its run): 0.487, no change; closed |
 | MIST `msg_aug` gate: mean Tanimoto ≥ 0.40 on the 50 FRIGID molecules | **before** the run (2026-11-01) | pre-registered; 0.385 fails it, so no FRIGID decode was run |

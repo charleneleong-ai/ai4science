@@ -6,7 +6,23 @@ up to 25 ranked SMILES per test molecule, scored by MRR@25 on the InChIKey conne
 It is a code competition — a notebook, internet off — so every model and database is attached as a
 Kaggle dataset.
 
-**Best: 0.517** (2026-12-04: josepedrosolano's public V66AG notebook run as our private kernel
+**Best: 0.531** (2026-12-14: ozertuu's public "Neural Rank-1 Swap on" notebook run byte for byte as our private
+kernel [`casmi-fork531`](notebooks/fork531), submission 59808513). It is the V66AG stack below plus jnliang's e160
+six-model isomer fusion (ICEBERG, GLACIER, V10, V9, CrossPhys, V11), an AN2 rank-2 analog insert on the top half of
+eligible molecules, a weak-group snapshot rollback and a c2a neural rank-1 swap. It reproduces the source's 0.531;
++0.011 over 0.520 clears G1 and is just inside the ±0.016 between submissions (PROMOTE). One gate check, inherited
+from the 0.520 gate for a stage this notebook does not have, was dropped after the run failed on it; that is declared
+in the [notebook README](notebooks/fork531/README.md#gate).
+
+**Our own lever, the AN2 share:** widening the analog insert to all eligible molecules
+([`fork531-an2full`](notebooks/fork531_an2full), submission 59808517) scored **0.528**, −0.003 against a base that
+reproduces exactly, so it is a real loss and DISCARDED. Two runs are in flight: the other direction, a quarter of
+eligible molecules ([`fork531-an2q`](notebooks/fork531_an2q)), and the widening on cosmorin's public 0.532 notebook
+([`fork532-an2full`](notebooks/fork532_an2full)). The SOTA delta of 2026-12-13 is in
+[`reports/2026-12-13-casmi-sota-delta.md`](reports/2026-12-13-casmi-sota-delta.md): no public notebook has a verified
+score above 0.532, and a medal needs 0.533 or more. 45 submissions scored.
+
+Before it, **0.517** (2026-12-04: josepedrosolano's public V66AG notebook run as our private kernel
 [`casmi-fork517`](notebooks/fork517), submission 59302014). The notebook is unchanged. Its private analog-code dataset
 is replaced by ozertuu's public CC0 copy, a metadata change made after kernel version 1 failed without it. V66AG is
 the 0.509 stack below plus three additions:
@@ -28,9 +44,11 @@ scored **0.103** (submission 59422009): far above the pre-registered 0.02 go lin
 Whether it finds ones fork517 misses is not measured; the next step is the pre-registered insertion test (its top 3 at
 ranks 2, 4 and 6 on fork517). 43 submissions scored.
 
-**Final picks** (two, by 2026-12-14 23:59 UTC): pick A is fork517 v2 (0.517, submission 59302014). Pick B is fork509 v1
-(0.509, submission 58915817). Pick B carries no analog rankers, whose training code is unpublished, so the two picks
-hedge different compliance risks. Both still need ticking on Kaggle's Submissions page; the CLI cannot select them.
+**Final picks** (two, by 2026-12-14 23:59 UTC = 15 Dec 10:59 AEDT): pick A is fork531 v1 (0.531, submission 59808513),
+unless an in-flight run beats it. Pick B is fork509 v1 (0.509, submission 58915817). Pick B carries no analog rankers,
+whose training code is unpublished. The host now requires the original training code for every asset a solution uses
+(topic 762314, 2026-12-07), and every public stack, fork509 included, has gaps there, so no pick is clean; fork509 has
+the fewest. Both still need ticking on Kaggle's Submissions page; the CLI cannot select them.
 
 Before it, **0.509** (2026-11-26: goodpjw2008's public 0.509 notebook run as our private kernel
 [`casmi-fork509`](notebooks/fork509), unchanged except for a smoke commit run). It is the 0.492 pipeline below plus

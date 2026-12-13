@@ -1,6 +1,19 @@
 ## Highlights
-**Status 2026-12-06 (AEDT):** best **0.517** (analog-agree-fork), from 0.115 at the first submission. It is
-josepedrosolano's public V66AG notebook run as our private kernel, with the notebook unchanged. V66AG is the 0.509
+**Status 2026-12-14 (AEDT):** best **0.531** (neural-swap-fork), from 0.115 at the first submission. It is ozertuu's
+public 0.531 notebook run byte for byte as our private kernel
+([`fork531`](../../../notebooks/fork531)): the 0.517 V66AG stack below plus jnliang's e160 six-model isomer fusion, an
+AN2 rank-2 analog insert on the top half of eligible molecules, a weak-group snapshot rollback and a c2a neural rank-1
+swap. It reproduces the source's 0.531; +0.011 over 0.520 clears G1 and is just inside the ±0.016 between submissions:
+PROMOTE. One inherited gate check (kozykappa's formula-consensus overlay line, a stage this notebook does not have) was
+dropped after the run failed on it: post hoc, declared.
+
+Our own lever on it, the AN2 share, moved the wrong way: inserting the analog candidate for all eligible molecules
+instead of the top half scored **0.528** (an2-all), −0.003 against a base that reproduces exactly, DISCARD. A quarter
+share (fork531-an2q) and the all-eligible share on cosmorin's 0.532 notebook (fork532-an2full) are running. The SOTA
+delta of 2026-12-13 ([report](../../../reports/2026-12-13-casmi-sota-delta.md)) found no public notebook with a
+verified score above 0.532; a medal needs 0.533. 45 submissions have been scored.
+
+Before it, **0.517** (analog-agree-fork, 2026-12-04): josepedrosolano's public V66AG notebook run as our private kernel, with the notebook unchanged. V66AG is the 0.509
 virtual-NP stack plus three additions:
 - ishankarnick's parent-spectrum evidence;
 - an analog channel, which edits the structures of each spectrum's modified-cosine train neighbours by one or two
@@ -11,19 +24,24 @@ Its private analog-code dataset was replaced by ozertuu's public CC0 copy, after
 reproduces the source's 0.517. Its +0.008 over 0.509 clears G1 but is inside the ±0.016 between submissions:
 PROMOTE. Its gate was revised after the run (post hoc), because three of its checks named lines V66AG never prints.
 
-43 submissions have been scored. Since then (2026-12-06): kozykappa's public 0.520 notebook, forked unchanged, scored
+On 2026-12-06: kozykappa's public 0.520 notebook, forked unchanged, scored
 **0.520**, +0.003, below G1 (KEEP); an analog-channel reach probe scored **0.103**, above its pre-registered 0.02 go
 line, so the channel alone finds molecules. Earlier results:
 - **0.509 virtual-NP fork:** the previous best (2026-11-26), +0.017 over 0.492.
 - **ozertuu's 0.511 notebook:** inside its noise (2026-11-30, KEEP).
 - **MIST and DreaMS on ranks 2–25:** both 0.486, discarded.
 
-The leaderboard top is 0.573 (2026-12-03). **Final picks: A = fork517 v2 (0.517), B = fork509 v1 (0.509).** Pick B
-carries no analog rankers, so the two picks hedge different compliance risks.
+The leaderboard top is 0.591 (2026-12-13; we rank 2605 of 7,319 at 0.520 before the 0.531 score). **Final picks:
+A = fork531 v1 (0.531), B = fork509 v1 (0.509).** Pick B carries no analog rankers. Since 2026-12-07 the host requires
+the original training code for every asset (topic 762314), and every public stack has gaps there, so no pick is clean;
+fork509 has the fewest.
 
 | | public MRR@25 | submission |
 |---|---|---|
-| current best (+0.008 over 0.509) | **0.517** | analog-agree-fork |
+| current best (+0.011 over 0.520) | **0.531** | neural-swap-fork |
+| AN2 insert on all eligible molecules (−0.003) | 0.528 | an2-all |
+| 0.520 notebook (inside the noise of 0.517) | 0.520 | overlay-icegl-fork |
+| V66AG fork (+0.008 over 0.509) | 0.517 | analog-agree-fork |
 | virtual-NP fork (+0.017 over 0.492) | 0.509 | virtual-np-fork |
 | 0.511 notebook (inside the noise of 0.509) | 0.511 | three-scorer-vt-fork |
 | network fork (inside the noise of 0.487) | 0.492 | network-fork |
@@ -94,9 +112,11 @@ carries no analog rankers, so the two picks hedge different compliance risks.
 | 2026-11-19 | dreams-blend | network-fork + DreaMS spectrum–tower cosine blended 0.5 into ranks 2–25; discarded | 0.486 |
 | 2026-11-26 | virtual-np-fork | the public 0.509 notebook (network pipeline + seven layers, ending in a 47.7M virtual natural-product tier), unchanged; +0.017 | 0.509 |
 | 2026-11-30 | three-scorer-vt-fork | the public 0.511 notebook (the 0.509 stack with VT `kmax` 1, a third VT scorer, NPF prior, E180X 1.0), unchanged; inside the noise, kept | 0.511 |
-| 2026-12-04 | analog-agree-fork | the public V66AG notebook (parent-spectrum evidence + analog channel + VT × analog agreement), unchanged; public analog-code dataset; +0.008 | **0.517** |
+| 2026-12-04 | analog-agree-fork | the public V66AG notebook (parent-spectrum evidence + analog channel + VT × analog agreement), unchanged; public analog-code dataset; +0.008 | 0.517 |
 | 2026-12-06 | overlay-icegl-fork | the public 0.520 notebook (V66AG + formula-consensus overlay + ICE/GL), unchanged; +0.003, inside the noise, kept | 0.520 |
 | 2026-12-06 | analog-probe | measurement: every list replaced by the analog channel's own top 25 (290 / 400 molecules, dummy elsewhere); above the 0.02 go line | 0.103 |
+| 2026-12-14 | neural-swap-fork | the public 0.531 notebook (V66AG + e160 six-model isomer fusion + AN2 analog insert + weak-group rollback + c2a neural rank-1 swap), unchanged; +0.011 | **0.531** |
+| 2026-12-14 | an2-all | neural-swap-fork with the AN2 rank-2 analog insert on all eligible molecules (share 0.5 → 1.0); discarded | 0.528 |
 
 ## Task
 [CASMI 2026](https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra): rank
@@ -105,7 +125,18 @@ MRR@25 on the InChIKey connectivity block. Notebook-only, internet off; only the
 visible.
 
 ## Approach
-The current best is a fork of the public notebook
+The current best is ozertuu's public
+[CASMI26 · Public LB 0.531 | Neural Rank-1 Swap on](https://www.kaggle.com/code/ozertuu/casmi26-public-lb-0-531-neural-rank-1-swap-on),
+[`notebooks/fork531/fork531.ipynb`](../../../notebooks/fork531/fork531.ipynb), byte for byte (23 public datasets plus the
+kernel `popwenman/casmi26-scorer-train-v80`). On top of the V66AG stack (the 0.509 stack described below plus
+parent-spectrum evidence, an analog channel and a VT × analog agreement bonus) it adds:
+- jnliang's e160 six-model isomer fusion over same-formula isomers: ICEBERG 0.25, GLACIER 0.25, V10 0.22, V9 0.10,
+  CrossPhys 0.10, V11 0.08, with yunlong's `TOP_NEIGHBOURS = 12`;
+- an AN2 rank-2 insert of the analog channel's candidate for the top half of eligible molecules (`direct < 0.80`);
+- a weak-group rollback to the pre-overlay snapshot;
+- a c2a neural rank-1 swap, capped at 15 molecules.
+
+Before it, the best was a fork of the public notebook
 [Enveda CASMI | Virtual NP + E180X 1.1 | LB 0.509](https://www.kaggle.com/code/goodpjw2008/enveda-casmi-virtual-np-e180x-1-1-lb-0-509)
 (goodpjw2008; ishankarnick's
 [CASMI26 LB 0.509 | 47.7M Virtual Natural Products](https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-509-47-7m-virtual-natural-products)
@@ -171,6 +202,9 @@ Generated by `casmi wandb-sync`.
 | Gold Apex V22 + scorer ensemble + external-library promotion (dedup-fork → extlib-fork) | +0.008, inside the noise |
 | test-set molecular-network rerank at LAM 0.35 (extlib-fork → network-fork) | +0.005, inside the noise |
 | seven upstream layers ending in a 47.7M virtual natural-product tier (network-fork → virtual-np-fork) | +0.017, the layers' shares not measured by us |
+| parent-spectrum evidence + analog channel + VT × analog agreement (virtual-np-fork → analog-agree-fork) | +0.008, inside the noise |
+| e160 six-model isomer fusion + AN2 analog insert + weak-group rollback + c2a neural rank-1 swap (overlay-icegl-fork → neural-swap-fork) | +0.011, the stages' shares not measured by us |
+| AN2 analog insert on all eligible molecules instead of the top half (neural-swap-fork → an2-all) | −0.003 |
 | FPNet in place of fragment explainability | +0.115 |
 | popularity shortlist instead of nearest-mass cut | +0.086 |
 | GLACIER beside ICEBERG | +0.028 |
@@ -179,6 +213,9 @@ Generated by `casmi wandb-sync`.
 | second PubChem pass with a copied-structure similarity filter (v15 → v19; threshold post hoc) | +0.007 |
 
 **Closed — do not retry:**
+- Widening the AN2 rank-2 analog insert to all eligible molecules (an2-all, 0.528 against 0.531): the lower-confidence
+  half of eligible molecules loses more right answers from rank 2 than it gains.
+- Tuning the c2 neural rank-1 swap: 11 public attempts scored the same as or below 0.531 (SOTA delta 2026-12-13).
 - Nearest-mass candidate cut: arbitrary among same-formula isomers (0.049).
 - Forward-model weights 1.5: no gain over 1.0 (0.346). ICEBERG at 0.5 beside GLACIER 1.0: 0.333 (v21).
 - Spectrum-driven second PubChem pass without a filter (v18, 0.353): +0.164 MRR@25 on held-out
@@ -234,6 +271,24 @@ Generated by `casmi wandb-sync`.
     The seven layers were chosen upstream by public scores, so the selection is not independent of the score, and
     whether the P5 tail ran in the scoring rerun is not visible (a failure would leave its input, so the score would
     be lower, not broken; 0.509 matching the source suggests it ran).
+- The 0.531 fork (neural-swap-fork, 2026-12-14, 0.531 against 0.520): ozertuu's public notebook, byte for byte
+  ([`fork531`](../../../notebooks/fork531), commit [`c9d9de0`](https://github.com/charleneleong-ai/ai4science/commit/c9d9de0)).
+  - **Gate:** written before the run as `gate_fork520.py` with the `[icegl2]` check replaced by e160, `[strat]`, c2
+    dry-run and final-file lines. **Post hoc, declared:** the run failed only the inherited formula-consensus
+    `[overlay]` check, for a stage this notebook does not have (0 cells mention it); that check was dropped from
+    `gate_fork531.py` and `gate_fork532.py` (originals kept as `*.pre_20261213`), and the gate then passed. Smoke run:
+    e160 applied (10 lists changed, 1 rank-1 moved, 0 errors), AN2 chose 26 of 53 eligible, `[strat]` 0 changed,
+    c2a dry run would fire 0, 400 rows.
+  - **Result:** submission 59808513 reproduced 0.531, +0.011 over 0.520 and +0.014 over 0.517: clears G1, just inside
+    the noise. PROMOTE; pick A.
+- The AN2 share, widened (an2-all, 2026-12-14, 0.528 against 0.531): fork531 with one decoded line changed in the
+  packed e160 cell, `round(0.5 * len(_an2_elig))` → `round(1.0 * …)`
+  ([`fork531_an2full`](../../../notebooks/fork531_an2full), built with
+  [`scripts/an2_share.py`](../../../scripts/an2_share.py)). Nobody had published a test of this share.
+  - **Gate, pre-registered:** fork531's gate plus `chosen == eligible > 0` (53 of 53), with the same declared drop.
+  - **Result:** submission 59808517 scored 0.528, −0.003. fork520 and fork531 both reproduced their sources exactly,
+    so the loss is real on the public split (about one molecule): DISCARD. The other direction, share 0.25
+    (fork531-an2q), and the widening on the 0.532 notebook (fork532-an2full) are running.
 - The 0.520 fork (overlay-icegl-fork, 2026-12-06, 0.520 against 0.517): kozykappa's public notebook, unchanged
   ([`fork520`](../../../notebooks/fork520), commit [`41cb20a`](https://github.com/charleneleong-ai/ai4science/commit/41cb20a)). It is the V66AG stack plus a
   formula-consensus overlay and an ICE/GL tail (ICEBERG/GLACIER packages from a public reproduction dataset).
@@ -347,18 +402,22 @@ Generated by `casmi wandb-sync`.
   are a property of the visible test (train examples), not the hidden test the leaderboard scores.
 
 ## Next
-The base is now the 0.517 V66AG fork; the 0.520 fork is inside its noise. Next is the analog insertion test (the
-channel's top 3 at ranks 2, 4 and 6 of fork517's lists), opened by the probe's 0.103. **Final picks** (two, by 2026-12-14 23:59 UTC):
-- **pick A: fork517 v2** (0.517, submission 59302014);
+The base is now the 0.531 fork. Running (2026-12-14 AEDT): fork531-an2q (AN2 share 0.25, pushed 06:55 AEDT, gate
+written before the run) and fork532-an2full (cosmorin's 0.532 notebook with AN2 share 1.0). A medal needs 0.533 or
+more; 1,123 teams share 0.532. The deadline is 2026-12-14 23:59 UTC (15 Dec 10:59 AEDT). The analog insertion test
+on fork517 is superseded: the 0.531 notebook already inserts the analog candidate at rank 2. **Final picks** (two, by
+2026-12-14 23:59 UTC):
+- **pick A: fork531 v1** (0.531, submission 59808513), unless a running variant beats it;
 - **pick B: fork509 v1** (0.509, submission 58915817), the virtual-NP fork. It carries no analog LightGBM rankers, whose
-  training code is unpublished, so the two picks hedge different compliance risks (allowed by the 2026-11-22 ruling).
-  The network fork (fork492 v1, 0.492) is dropped as pick B.
+  training code is unpublished. Since 2026-12-07 the host requires the original training code for every asset
+  (topic 762314), and every public stack, this one included, has gaps there, so no pick is clean; fork509 has the
+  fewest. fork517 v2 (0.517) drops out.
 
 Both still need ticking on Kaggle's Submissions page; the CLI cannot select them. The extlib
 fork's learned isomer reranker scored 0.487 at weights 0.20 and 0.15, so that line is closed. MIST `msg_aug` on
 ranks 2–25 scored 0.486 (discarded), and a same-formula holdout has now failed to predict the board twice, so any
 further scorer family is judged by one gated submission only. DreaMS in the same slot also scored 0.486, so neural
-scorers on ranks 2–25 are closed. Nothing is running.
+scorers on ranks 2–25 are closed.
 The seed blend (0.463) closed the same-model ensemble route, and the Gold Apex V22 mass prior
 alone scored 0.479 (no change). The daily watch of public notebooks runs until the deadline and flags a claim of 0.485
 or more. One public notebook puts the public split at about 125 molecules, ±0.016 between submissions by chance
