@@ -121,4 +121,10 @@ submissions:
   - {version: 1, label: an2-all, outputs: fork531_an2full_v1, ref: 59808517, date: 2026-12-13, family: fusion, commit: c9d9de0,
      score: 0.528, verdict: DISCARD,
      change: "fork531 with the AN2 rank-2 analog insert on all eligible molecules instead of the top half (share 0.5 -> 1.0; one decoded line in the packed e160 cell); commit run chose 53 / 53 eligible vs fork531's 26; -0.003 vs fork531, and forks reproduce deterministically, so a real loss of about one molecule on the public split; the narrower direction (0.25) is the next run; gate pre-registered (gate_fork531 + chosen == eligible), with the same declared post-hoc overlay-check drop"}
+  - {version: 1, label: an2-quarter, outputs: fork531_an2q_v1, ref: 59827749, date: 2026-12-14, family: fusion, commit: c9d9de0,
+     score: 0.531, verdict: DISCARD,
+     change: "fork531 with the AN2 rank-2 analog insert on the top quarter of eligible molecules instead of the top half (share 0.5 -> 0.25; one decoded line in the packed e160 cell); commit run chose 13 / 53 eligible vs fork531's 26; ties fork531 exactly, so narrowing is flat and fork531 stays pick A as the simpler notebook; with an2-all the share curve is 0.25 -> 0.531, 0.5 -> 0.531, 1.0 -> 0.528; gate pre-registered (gate_fork531 + chosen == round(0.25 * eligible))"}
+  - {version: 1, label: an2-all-532, outputs: fork532_an2full_v1, ref: 59827900, date: 2026-12-14, family: fusion, commit: c9d9de0,
+     score: 0.528, verdict: DISCARD,
+     change: "cosmorin's public 0.532 notebook (how-to-reach-silver-casmi26-0-532-reproduction: fork531's stack + neon17_12arch_fdb ranks 2-25 KEEP1 fusion) with the AN2 insert on all eligible molecules (share 0.5 -> 1.0); commit run chose 53 / 53; -0.004 vs cosmorin's verified 0.532 (base not run by us), repeating an2-all's loss on a second base, so widening the AN2 insert is closed; gate pre-registered (gate_fork532 + chosen == eligible), run after the declared post-hoc drop of the inherited [overlay] check from gate_fork532"}
 report_url: https://wandb.ai/chaleong/casmi26/reports/CASMI-2026-—-molecule-identification-from-tandem-mass-spectra--VmlldzoxODA5MTIwOQ==

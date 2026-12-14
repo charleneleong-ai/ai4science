@@ -16,11 +16,15 @@ in the [notebook README](notebooks/fork531/README.md#gate).
 
 **Our own lever, the AN2 share:** widening the analog insert to all eligible molecules
 ([`fork531-an2full`](notebooks/fork531_an2full), submission 59808517) scored **0.528**, −0.003 against a base that
-reproduces exactly, so it is a real loss and DISCARDED. Two runs are in flight: the other direction, a quarter of
-eligible molecules ([`fork531-an2q`](notebooks/fork531_an2q)), and the widening on cosmorin's public 0.532 notebook
-([`fork532-an2full`](notebooks/fork532_an2full)). The SOTA delta of 2026-12-13 is in
+reproduces exactly, so it is a real loss and DISCARDED. The other direction, a quarter of eligible molecules
+([`fork531-an2q`](notebooks/fork531_an2q), submission 59827749), scored **0.531**, a tie (DISCARDED; fork531 is
+simpler), and the widening on cosmorin's public 0.532 notebook ([`fork532-an2full`](notebooks/fork532_an2full),
+submission 59827900) scored **0.528**, −0.004 against cosmorin's verified 0.532 (DISCARDED). The share curve is
+0.25 → 0.531, 0.5 → 0.531, 1.0 → 0.528: widening is closed and narrowing is flat. No further runs are planned; the only
+known +0.001 is the plain 0.532 notebook, which is not a medal and carries the most compliance risk under the host's
+training-code rule. The SOTA delta of 2026-12-13 is in
 [`reports/2026-12-13-casmi-sota-delta.md`](reports/2026-12-13-casmi-sota-delta.md): no public notebook has a verified
-score above 0.532, and a medal needs 0.533 or more. 45 submissions scored.
+score above 0.532, and a medal needs 0.533 or more. 47 submissions scored.
 
 Before it, **0.517** (2026-12-04: josepedrosolano's public V66AG notebook run as our private kernel
 [`casmi-fork517`](notebooks/fork517), submission 59302014). The notebook is unchanged. Its private analog-code dataset

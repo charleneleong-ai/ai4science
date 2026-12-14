@@ -18,7 +18,7 @@ submission 59614013 scored 0.532.
 
 | kernel version | change | public MRR@25 |
 |---|---|---|
-| 1 | AN2 share 0.5 → 1.0 | running (commit run started about 23:30 AEDT 13 Dec, after waiting for a free GPU slot) |
+| 1 | AN2 share 0.5 → 1.0 | **0.528** (ref 59827900, scored 15:24 AEDT 14 Dec) |
 
 ## Gate, written before the run
 
@@ -31,3 +31,11 @@ reached its gate, after it had failed fork531 (declared in [fork531](../fork531/
 
 The same change cost 0.003 on fork531 (0.528 vs 0.531), so the expected result is below 0.532. It is a second
 measurement of the AN2 share on another base, not a pick candidate unless it beats 0.532.
+
+## Result: DISCARD
+
+The commit run chose 53 of 53 eligible molecules and passed the gate (run after the declared `[overlay]` drop
+above). The score, 0.528, is 0.004 below cosmorin's verified 0.532 for the same notebook without the change. We did
+not run the unchanged 0.532 notebook ourselves, so the base is cosmorin's score, not ours.
+
+This repeats fork531-an2full's loss (0.531 → 0.528) on a second base, so widening the AN2 insert is closed.

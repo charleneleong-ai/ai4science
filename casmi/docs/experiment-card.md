@@ -3,7 +3,7 @@
 Pattern: [*A generated protein is not a result*](https://rewirebio.io/blog/a-generated-protein-is-not-a-result/),
 applied to a retrieve-and-rank campaign. Status as of 2026-12-14 (AEDT): the current best (0.531, +0.011 over 0.520, final pick A) is ozertuu's public 0.531
 notebook run byte for byte, [`notebooks/fork531/fork531.ipynb`](../notebooks/fork531/fork531.ipynb); widening its
-AN2 analog insert to all eligible molecules scored 0.528 (discarded), and two more variants are running; the best
+AN2 analog insert to all eligible molecules scored 0.528 and narrowing it to a quarter 0.531 (both discarded), and the widening on cosmorin's 0.532 notebook scored 0.528 (discarded); the best
 before it (0.517, +0.008 over 0.509) is a fork of josepedrosolano's public V66AG notebook, the notebook unchanged and its private analog-code dataset swapped for a public copy, [`notebooks/fork517/fork517.ipynb`](../notebooks/fork517/fork517.ipynb);
 the base before it (0.509, +0.017 over 0.492, final pick B) is a fork of goodpjw2008's public 0.509 notebook, unchanged except for a smoke commit run, [`notebooks/fork509/fork509.ipynb`](../notebooks/fork509/fork509.ipynb);
 a fork of ozertuu's public 0.511 notebook, [`notebooks/fork511/fork511.ipynb`](../notebooks/fork511/fork511.ipynb), scored 0.511 on 2026-11-30, inside the noise of 0.509 (KEEP, not a pick);
@@ -64,7 +64,28 @@ upstream by their public scores, so the selection is not independent of the scor
 | method | fork531 with one decoded line changed in the packed e160 cell (`_E160_CELL35_Z`, zlib + base64, no checksum): `round(0.5 * len(_an2_elig))` → `round(1.0 * len(_an2_elig))`; [`scripts/an2_share.py`](../scripts/an2_share.py) reproduces the decoded code |
 | filter, fixed before the run | `gate_fork531_an2full.py`: fork531's gate plus `an2.eligible > 0` and `chosen == eligible` |
 | run evidence | 53 of 53 eligible chosen (fork531: 26); same declared drop of the `[overlay]` check |
-| reading | −0.003 against a base that reproduces exactly: a real loss of about one molecule on the public split. Running next: share 0.25 (fork531-an2q, gate `gate_fork531_an2q.py` written before the run: `chosen == round(0.25 * eligible)`, rejects fork531's and an2full's outputs) and share 1.0 on cosmorin's 0.532 notebook (fork532-an2full) |
+| reading | −0.003 against a base that reproduces exactly: a real loss of about one molecule on the public split. Repeated on the 0.532 notebook (an2-all-532 below) |
+
+## Discarded — an2-quarter, public MRR@25 0.531 (DISCARD, a tie)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork531-an2q` (private), kernel version 1, submission 59827749 (pushed 06:55 AEDT 14 Dec, scored by 15:10 AEDT), notebook in commit [`c9d9de0`](https://github.com/charleneleong-ai/ai4science/commit/c9d9de0) |
+| method | fork531 with the same decoded edit at share 0.25: `round(0.5 * len(_an2_elig))` → `round(0.25 * len(_an2_elig))`, built by [`scripts/an2_share.py`](../scripts/an2_share.py) |
+| filter, fixed before the run | `gate_fork531_an2q.py`: fork531's gate (overlay check already dropped) plus `an2.eligible > 0` and `chosen == round(0.25 * eligible)`; checked before the run to reject fork531's (26) and an2-all's (53) outputs |
+| run evidence | 13 of 53 eligible chosen; gate passed |
+| reading | 0.531, a tie with fork531: narrowing the share is flat. fork531 stays pick A as the simpler notebook |
+
+## Discarded — an2-all-532, public MRR@25 0.528 (DISCARD)
+
+| | |
+|---|---|
+| kernel | `charyeezy/casmi-fork532-an2full` (private), kernel version 1, submission 59827900 (commit run from about 23:30 AEDT 13 Dec after waiting for a GPU slot, scored by 15:24 AEDT 14 Dec), notebook in commit [`c9d9de0`](https://github.com/charleneleong-ai/ai4science/commit/c9d9de0) |
+| source | cosmorin's public [How to Reach Silver: 0.532 Reproduction](https://www.kaggle.com/code/cosmorin/how-to-reach-silver-casmi26-0-532-reproduction): fork531's stack plus a `neon17_12arch_fdb` ranks 2–25 fusion (KEEP1) whose scorers come from `cosmorin/casmi26-neon-3neural-scorers` (CC0, no training code); cosmorin's submission 59614013 scored 0.532 |
+| method | the same decoded edit at share 1.0, in cell 37 |
+| filter | `gate_fork532_an2full.py`, written before the run: `gate_fork532.py` (fork531's gate with a required `[neon17_cell39]` line in place of the final-file line) plus `chosen == eligible > 0`. The inherited `[overlay]` check was dropped from `gate_fork532.py` after it failed the fork531 runs and **before** this run reached its gate: post hoc for the gate, declared |
+| run evidence | 53 of 53 eligible chosen; gate passed |
+| reading | −0.004 against cosmorin's verified 0.532 (we did not run the unchanged 0.532 notebook ourselves, so the base is cosmorin's score). It repeats an2-all's loss on a second base: widening the AN2 insert is closed. AN2 share curve: 0.25 → 0.531, 0.5 → 0.531, 1.0 → 0.528 |
 
 ## Kept — overlay-icegl-fork, public MRR@25 0.520 (KEEP, inside the noise of 0.517; not a pick)
 
@@ -396,7 +417,7 @@ fragment check has none.
 
 ## Budget — every attempt in the denominator
 
-- **45 submissions, 45 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
+- **47 submissions, 47 scored, 0 rejected, plus one refused at submission** (fork495h, below). 19 from our own pipeline, one an identical re-run of v19
   to measure noise (0.353 vs 0.356); every one is in the
   [score table](https://github.com/charleneleong-ai/ai4science/pull/80), including those not kept
   (0.049, 0.254, 0.345, 0.346), plus v18 (0.353, within noise), v19 (0.356, kept), v20 (0.354) and v21 (0.333) in
@@ -419,8 +440,8 @@ fragment check has none.
   59302014, kernel version 2, promoted, pick A until 2026-12-14; kernel version 1 failed its commit run and was not submitted).
   One from the 0.520 notebook: overlay-icegl-fork (0.520, 59417679, kept within the noise). One reach probe:
   analog-probe (0.103, 59422009, a measurement). One from the 0.531 notebook: neural-swap-fork (0.531, 59808513,
-  promoted, final pick A), and one variant of it, an2-all (0.528, 59808517, discarded). Two more are running:
-  fork531-an2q and fork532-an2full.
+  promoted, final pick A), and two variants of it, an2-all (0.528, 59808517, discarded) and an2-quarter (0.531,
+  59827749, discarded). One from the 0.532 notebook: an2-all-532 (0.528, 59827900, discarded).
 - **One commit run Kaggle refused to accept as a submission:** fork495h, Heliosli's public "0.495" notebook
   unchanged (kernel version 1, 2026-11-17). Its commit run passed, with every base stage and overlay done, but
   `CreateCodeSubmission` returned `FAILED_PRECONDITION`: "Your Notebook uses non-versioned datasets", naming all seven

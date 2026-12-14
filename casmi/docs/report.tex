@@ -54,7 +54,7 @@ virtual-tier insertion per molecule, a third rerank scorer and a natural-product
 $+0.002$, inside the noise, kept but not a pick. A fourteenth, josepedrosolano's public V66AG notebook, adds
 parent-spectrum evidence, an analog channel of biotransformed spectral neighbours and a virtual-tier agreement bonus;
 with its private analog-code dataset replaced by a public copy, it reproduced 0.517: $+0.008$, which clears G1 but is
-inside the noise, the new best and final pick A, with the 0.509 fork as pick B. A fifteenth, kozykappa's public 0.520 notebook (V66AG plus a formula-consensus overlay and an ICE/GL tail), reproduced 0.520: $+0.003$, inside the noise, kept but not a pick. A measurement replacing every list with the analog channel's own candidates scored 0.103, above its pre-registered 0.02 go line. A sixteenth, ozertuu's public 0.531 notebook (V66AG plus a six-model isomer fusion, an AN2 rank-2 analog insert, a weak-group rollback and a neural rank-1 swap), reproduced 0.531: $+0.011$, the new best and final pick A, with the 0.509 fork as pick B. Our own change on it, the AN2 insert widened to all eligible molecules, scored 0.528 ($-0.003$, discarded). 45 submissions were made and all were scored. No calibrated local estimate of the score exists.
+inside the noise, the new best and final pick A, with the 0.509 fork as pick B. A fifteenth, kozykappa's public 0.520 notebook (V66AG plus a formula-consensus overlay and an ICE/GL tail), reproduced 0.520: $+0.003$, inside the noise, kept but not a pick. A measurement replacing every list with the analog channel's own candidates scored 0.103, above its pre-registered 0.02 go line. A sixteenth, ozertuu's public 0.531 notebook (V66AG plus a six-model isomer fusion, an AN2 rank-2 analog insert, a weak-group rollback and a neural rank-1 swap), reproduced 0.531: $+0.011$, the new best and final pick A, with the 0.509 fork as pick B. Our own change on it, the AN2 insert widened to all eligible molecules, scored 0.528 ($-0.003$, discarded); narrowed to a quarter it scored 0.531 (a tie, discarded), and widened on cosmorin's public 0.532 notebook it scored 0.528 ($-0.004$, discarded). 47 submissions were made and all were scored. No calibrated local estimate of the score exists.
 \end{abstract}
 
 \section{Task}
@@ -160,7 +160,7 @@ molecules whose top-1 the forward models change ($\lambda=1$) & 208 \\
 \end{center}
 
 \section{Results}
-Every score is the public leaderboard's. Forty-one submissions were made, including one identical
+Every score is the public leaderboard's. Forty-seven submissions were made, including one identical
 re-run; all were scored; none is omitted. One further run, the E006 fork's kernel version 1, failed its
 own GPU preflight and was not submitted (below).
 
@@ -217,6 +217,8 @@ overlay-icegl-fork & the public 0.520 notebook, unchanged (inside the noise) & 0
 analog-probe & measurement: analog-channel candidates only, dummy elsewhere & 0.103 \\
 neural-swap-fork & the public 0.531 notebook, unchanged & \textbf{0.531} \\
 an2-all & + AN2 analog insert on all eligible molecules (not kept) & 0.528 \\
+an2-quarter & + AN2 analog insert on the top quarter of eligible molecules (a tie, not kept) & 0.531 \\
+an2-all-532 & the public 0.532 notebook + AN2 insert on all eligible molecules (not kept) & 0.528 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -345,8 +347,19 @@ which clears G1 and is just inside the noise. Promoted and final pick A.
 \textbf{The AN2 share, widened (an2-all, 14 December).} The 0.531 fork with one decoded line changed in its packed
 fusion cell, so the analog insert covers all eligible molecules (53 of 53 in the commit run) instead of the top half.
 Its gate (written before the run) required exactly that. It scored 0.528 (submission 59808517), $-0.003$; the forks
-reproduce their sources exactly, so the loss is real on the public split, and it is discarded. A quarter share and the
-widening on cosmorin's public 0.532 notebook are running.
+reproduce their sources exactly, so the loss is real on the public split, and it is discarded.
+
+\textbf{The AN2 share, narrowed (an2-quarter, 14 December).} The same edit at share 0.25 (13 of 53 chosen), with a gate
+written before the run that rejects both earlier runs' outputs. It scored 0.531 (submission 59827749), a tie with the
+base: discarded, and the 0.531 fork stays pick A as the simpler notebook.
+
+\textbf{The AN2 share widened on the 0.532 notebook (an2-all-532, 14 December).} cosmorin's public 0.532 notebook (the
+0.531 stack plus a twelve-architecture ranks 2--25 fusion whose scorers have no published training code) with share 1.0
+(53 of 53 chosen). Its gate was written before the run; the inherited overlay check had been dropped from its base gate
+after the 0.531 runs failed on it and before this run was gated (post hoc, declared). It scored 0.528 (submission
+59827900), $-0.004$ against cosmorin's verified 0.532; we did not run the unchanged notebook, so the base is cosmorin's
+score. It repeats the loss on a second base, so widening is closed. The share curve is 0.25 $\to$ 0.531, 0.5 $\to$
+0.531, 1.0 $\to$ 0.528.
 
 \textbf{The 0.520 fork (overlay-icegl-fork, 6 December).} kozykappa's public 0.520 notebook, byte for byte; its
 packed cells decode to the V66AG stack plus a formula-consensus overlay and an ICE/GL tail. The gate, written before the
@@ -460,6 +473,8 @@ its fingerprints reach Tanimoto 0.245 in its own 10{,}226-bit space and 0.180 ma
 
 \textbf{Closed, with the reason.}
 \begin{itemize}
+  \item The AN2 analog-insert share: widened to all eligible molecules it lost on two bases (0.528 against 0.531 and
+    against 0.532), and narrowed to a quarter it tied (0.531); the published 0.5 is not improved in either direction.
   \item FRIGID de novo with MIST's fingerprints: 0 of 50 in the top 10 with the true formula, against
     a pre-registered bar of 5 of 50; the encoder (Tanimoto 0.26 on Enveda spectra) is the bottleneck.
   \item FRIGID driven by the fold-safe FPNet: Tanimoto 0.180 in FRIGID's bit space (0.245 in its own)
@@ -484,8 +499,8 @@ its fingerprints reach Tanimoto 0.245 in its own 10{,}226-bit space and 0.180 ma
     $[\mathrm{M{+}H}]^+$ only (v16), popularity weight 0.15 (v8): inside the noise or below it.
 \end{itemize}
 
-\textbf{Next.} The base is now the 0.531 fork. Running on 14 December: the AN2 insert at a quarter share, and the widened insert on cosmorin's 0.532 notebook. A medal needs 0.533 or more. The analog insertion test on the V66AG fork is superseded, since the 0.531 notebook already inserts the analog candidate at rank 2. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
-December 23:59 UTC): pick A is the 0.531 fork (fork531 v1, submission 59808513), unless a running variant beats it; pick B
+\textbf{Next.} The base is now the 0.531 fork. Both AN2 variants are scored and discarded (0.531 at a quarter share; 0.528 widened on the 0.532 notebook), and no further runs are planned: the only known $+0.001$ is the plain 0.532 notebook, which is not a medal and carries the most compliance risk. A medal needs 0.533 or more. The analog insertion test on the V66AG fork is superseded, since the 0.531 notebook already inserts the analog candidate at rank 2. The extlib fork's isomer reranker at weights 0.20 and 0.15 scored 0.487 (no change), and that line is closed. MIST on ranks 2--25 scored 0.486, and a same-formula holdout failed to predict the board twice, so a further scorer family is judged by one gated submission only; DreaMS then scored 0.486 too, which closes neural scorers on ranks 2--25. Final picks (two, by 14
+December 23:59 UTC): pick A is the 0.531 fork (fork531 v1, submission 59808513); pick B
 is the virtual-NP fork (fork509 v1, 0.509, submission 58915817), which carries no analog rankers. Since 7 December the
 host requires the original training code for every asset; every public stack has gaps there, so no pick is clean, and
 fork509 has the fewest. Both still need ticking on Kaggle's Submissions page. No leader has published a method; the seed blend closed the same-model
