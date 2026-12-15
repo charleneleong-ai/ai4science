@@ -690,3 +690,20 @@ experiments:
       33.632 for its own bundle).
     verdict: KEEP
     pr: 105
+  - name: v8-maoxin123-chemistry
+    date: 2026-12-15
+    score: 33.63175
+    submission: 59919617
+    baseline: our 33.62311 (v7b, submission 59416167)
+    gate: G3 as in p8-maoxin123-3220-ccx-chemistry, one changed part, all three verifiers PASS
+    result: >-
+      **Leaderboard 33.63175 against 33.63161 locally (+0.00864 over v7b), the same +0.00014
+      board-over-local offset as v7b.** v7b with one part changed: chemistry b324f7ea (maoxin123's
+      3,220-CCX loader, 2.4411e8, ratio 13.75); invsqrt 19ac00a3612d and dqi 3bfc0146d522 are
+      unchanged. Provenance in 59919617-parts.yaml. The board moved faster than we did: rank about
+      1,235-1,237 of 4,900 in the 2026-12-15T13:31Z snapshot (leaderboard-2026-12-15.json), down
+      from 806 of 4,274; leader 36.401, gold line (rank 16) 34.506, rank 100 33.730, rank 800
+      33.635. Gold is now x1.026 away, so even a 39-Toffoli dqi multiply (+0.24) would not reach
+      it alone.
+    verdict: PROMOTE
+    pr: 105
