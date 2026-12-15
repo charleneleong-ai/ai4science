@@ -147,7 +147,7 @@ Before it, the best was a fork of the public notebook
 (goodpjw2008; ishankarnick's
 [CASMI26 LB 0.509 | 47.7M Virtual Natural Products](https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-509-47-7m-virtual-natural-products)
 with E180X 1.1 in place of 1.0),
-[`notebooks/fork509/fork509.ipynb`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork509/fork509.ipynb),
+[`notebooks/fork509/fork509.ipynb`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork509/fork509.ipynb),
 unchanged except `COMMIT_MODE = 'smoke'`. It is the 0.492 network notebook plus seven upstream layers:
 - taeyangg4's GNPS external library, FR 3–25 fragment rescorer and P5 tail (an Engine 1 rerun);
 - goodpjw2008's APRIOR adduct-pattern prior (LightGBM, ranks 2–25) and UNIQ 1.1 leader checks;
@@ -161,9 +161,9 @@ unchanged except `COMMIT_MODE = 'smoke'`. It is the 0.492 network notebook plus 
 The source's own public ablations run 0.498 (APRIOR + UNIQ) → 0.501 (FR after P5) → 0.505 (NPX) → 0.509 (virtual tier).
 
 Underneath, the 0.492 network notebook
-([`fork492`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork492)) is the
+([`fork492`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork492)) is the
 0.487 extlib notebook
-([`fork487`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork487)) plus one
+([`fork487`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork487)) plus one
 cell, N-1c, run before the external-library overlay. Test spectra are linked when their modified cosine is ≥ 0.6 on
 ≥ 6 matched peaks. Each of a molecule's top 25 candidates gains w⁴ × Tanimoto to its linked neighbours' top 5. The
 new order is z(−log rank) + 0.35 × z(neighbour score). On any exception the submission is left unchanged.
@@ -174,10 +174,10 @@ The 0.487 pipeline is popwenman's Gold Apex V22:
 - rank-1 promotion from 324,884 external library spectra (Takumu Hata's extlib plus harmonised MassBank).
 
 It all sits on the 0.479/0.477 merged line
-([`fork479`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork479),
-[`fork477`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork477)) and the
+([`fork479`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork479),
+[`fork477`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork477)) and the
 pinned 0.465 pipeline
-([`fork464`](https://github.com/charleneleong-ai/ai4science/blob/feat/casmi-fork/casmi/notebooks/fork464)):
+([`fork464`](https://github.com/charleneleong-ai/ai4science/blob/main/casmi/notebooks/fork464)):
 - library search against train with analog propagation;
 - a LightGBM ranker;
 - PubChem, PubChemLite, ChEBI and LipidMaps candidates;
