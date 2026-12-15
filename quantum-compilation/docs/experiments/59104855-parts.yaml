@@ -1,0 +1,99 @@
+# Provenance for a submission assembled from public Apache-2.0 circuits, fetched from a Kaggle
+# parts dataset and re-scored locally with the official verifiers before submitting. Generated
+# by scripts/build_parts_record.py from that dataset's manifest.csv and our own rows.jsonl;
+# do not hand-edit.
+#
+# We wrote none of these circuits. `author` published the part and `core_author` records the
+# lineage behind it. Only `our_measurement`, `constraint_margins` and `J` are ours -- every
+# other per-part field is copied from the dataset's manifest and is the part author's own
+# report. `J`, the angle-word register count, is the one shape field a manifest may omit, so
+# it is read from our own verifier report, which states it as `batch_size` and again as
+# `angles_persistent_qubits = J * brot`; a manifest that does state it must agree.
+#
+# In `constraint_margins`, `fraction_of_limit_used` is closeness-to-rejection in both
+# directions, so 1.0 means sitting exactly on the limit whether it is a cap or a floor.
+dataset: manwithacat/vqcc-apache-public-circuits
+submission_ref: '59104855'
+submitted: '2026-11-29T13:12:59Z'
+parts:
+  invsqrt:
+    submitted_file_sha256: acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0
+    author: maoxin123
+    core_author: Syed Asad Ali (inverse-square-root generator line, Apache-2.0); Ali Haydar Özdağ (64-row table); maoxin123 (44-qubit rescheduling)
+    source_notebook_url: https://www.kaggle.com/code/maoxin123/qcc-28-23-4-022-toffoli-chemistry-loaders
+    notebook_title: QCC 28.23 | 4,022-Toffoli chemistry loaders
+    source_notebook_version: '6'
+    release_date: '2026-11-19'
+    licence: Apache-2.0
+    qubits: 44
+    change_summary: 74,361.67 (local official verifier, default salt), -0.030% vs ecf908fec987; 44 qubits
+    notes: 'Builder first: Syed Asad Ali; table Ali Haydar Özdağ; 44-qubit line maoxin123 (v6, Apache 2.0, read 2026-11-19); also republished by Leo Tang v60, Mizero Lucky Gall v2 and boristown (暗黑AGI) v41'
+    our_measurement:
+      status: PASS
+      cost: 74361.66973599327
+      seconds: 65.5
+      verifier_candidate_sha256: acc7b9c86b4f65c0204194779a85d2c6b6631538316ffab2091c416a178f60a0
+  dqi:
+    submitted_file_sha256: 4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5
+    author: Leo Tang
+    core_author: Syed Asad Ali (DQI decoder generator line, v13; Apache-2.0); Koushik Rudra (18 pair-window measure-outs); Ertuğrul Özer (merge e208d3507475); boristown (pair-window technique)
+    source_notebook_url: https://www.kaggle.com/code/leotang09/vqcc-t7421-submission
+    notebook_title: VQCC t7421 submission
+    source_notebook_version: '59'
+    release_date: '2026-11-19'
+    licence: Apache-2.0
+    qubits: 890
+    change_summary: 890 qubits; expected 3.4599e11 (fast rank vs e208d3507475, -0.0048%); salt0 3.4524e11; static diff -18 in 19 patches
+    notes: 'Builder first: Syed Asad Ali; measure-outs Koushik Rudra (koushikrudra/qcc-v60-frontier-verified, per Leo Tang''s credit line); merge Ertuğrul Özer; found in Leo Tang''s notebook v59'
+    our_measurement:
+      status: PASS
+      cost: 345236065276.47076
+      seconds: 50.7
+      verifier_candidate_sha256: 4471b4933c18fd654a3ab7cf15cb01958b98ccbd9b2ce37d567289fff10962f5
+  dfthcsos:
+    submitted_file_sha256: ff3a6edbee2a69fc158106870bf2af462cf29169924f45f65e0b9f1f020d0ab4
+    author: Alex Ahern
+    source_notebook_url: https://www.kaggle.com/code/alexahern/vqcc-cand-v56-reproduction-28-180695
+    notebook_title: VQCC cand-v56 reproduction 28.180695
+    source_notebook_version: '3'
+    release_date: 2026-11-18 16:14
+    licence: Apache-2.0
+    qubits: 427
+    R: 8
+    B: 143
+    C: 44
+    J: 5
+    brot: 8
+    KEEP_BITS: 10
+    Lambda: 283.1439644065389
+    E_gap: 3.914898003116832
+    lambda_eff: 46.921562797126406
+    T_total: 14706.0
+    T_angles: 8044.0
+    Q_total: 427
+    our_measurement:
+      status: PASS
+      cost: 294642170.565169
+      seconds: 5.3
+      verifier_candidate_sha256: 167c25d785abd53cf50955c5b6da5afe77f9f22b4320627f3e30b5dab7df1426
+    constraint_margins:
+      hamiltonian_error_ha:
+        value: 0.019999999800003193
+        limit: 0.02
+        sense: at_or_below
+        fraction_of_limit_used: 0.9999999900001596
+      angle_qubits:
+        value: 128
+        limit: 128
+        sense: at_or_below
+        fraction_of_limit_used: 1.0
+      e_gap_ha:
+        value: 3.914898003116832
+        limit: 3.914898
+        sense: strictly_above
+        fraction_of_limit_used: 0.9999999992038535
+      lcu_lambda:
+        value: 283.1439644065389
+        limit: 49.0
+        sense: strictly_above
+        fraction_of_limit_used: 0.1730568408996551
