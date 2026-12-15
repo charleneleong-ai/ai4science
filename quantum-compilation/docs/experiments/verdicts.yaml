@@ -673,3 +673,20 @@ experiments:
       redesign model (r7) priced that family well above this one.
     verdict: DISCARD
     pr: 105
+  - name: p8-maoxin123-3220-ccx-chemistry
+    date: 2026-12-15
+    baseline: v7b, local 33.62297 (chemistry a15f8e88 at 244,302,832; dqi 3bfc0146; invsqrt 19ac00a3)
+    gate: G3, passes all three official verifiers and beats v7b's local blend
+    result: >-
+      **The 3,220-CCX chemistry part is a real +0.0086: 33.62297 -> 33.63161 locally, still x1.006
+      short of the 33.842 gold line.** maoxin123's notebook qcc-33-632-3-220-ccx-chemistry-loader
+      (Apache-2.0, v5 of 2026-12-10; output only downloaded, no code run) ships invsqrt 19ac00a3,
+      byte-identical to ours; chemistry b324f7ea, which passes the official verifier at
+      244,114,640 (-0.077%, matching its claimed 244,114,636); and dqi d856de9b. That dqi part
+      looked 0.85% worse on its own default draw (3.0762e11 against our 3.0503e11), but on
+      matched seeds 1-3 the two parts agree within 0.001% in both directions, so it is no change
+      and the default-draw gap was the draw. This supersedes the f39f4d3b chemistry part (+0.002).
+      Not established: the leaderboard score of v7b plus b324f7ea (the notebook's title claims
+      33.632 for its own bundle).
+    verdict: KEEP
+    pr: 105
