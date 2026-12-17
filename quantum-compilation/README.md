@@ -28,10 +28,19 @@ rank candidates without spending submissions.
 
 | | |
 | --- | --- |
-| Best submitted score | **33.62311** — an assembly of public Apache-2.0 parts, not our own circuits (submission `59416167`, local verifier 33.62297; a clean `dqi` draw) |
-| Our rank | **806–808 of 4,274** — 3 teams share the exact score ([`leaderboard-2026-12-06.json`](docs/experiments/leaderboard-2026-12-06.json), 01:41 UTC) |
-| Leader | **35.361** — ×1.052 on score |
-| Gold line (rank 16) / rank 100 | **33.842** (×1.007 away) / **33.627** |
+| Best submitted score | **33.63175** — an assembly of public Apache-2.0 parts, not our own circuits (v8, submission `59919617`, local verifier 33.63161) |
+| Our rank | **about 1,235–1,237 of 4,900** ([`leaderboard-2026-12-15.json`](docs/experiments/leaderboard-2026-12-15.json), 13:31 UTC) |
+| Leader | **36.401** — ×1.082 on score |
+| Gold line (rank 16) / rank 100 | **34.506** (×1.026 away) / **33.730** |
+
+**2026-12-15 — submitted v8: leaderboard 33.63175 (+0.00864 over v7b), and lost rank anyway.** v8 is
+v7b with maoxin123's 3,220-CCX chemistry part `b324f7ea` (244,114,636, −0.077%); its bundled dqi
+part matched ours within 0.001% on matched seeds, so ours stayed (verdicts `p8`, `v8`; provenance in
+[`59919617-parts.yaml`](docs/experiments/59919617-parts.yaml)). The board moved further: gold went
+from 33.842 to 34.506 in nine days and rank 800 now sits at 33.635, so our rank fell from 806 to
+about 1,236. The GF(2¹²) multiply search for `dqi`
+([`gf2n_arithmetic.md`](research_notes/2026-12-06-dqi-construction-survey/gf2n_arithmetic.md))
+would be worth +0.24 at 39 Toffolis, no longer enough for gold on its own.
 
 **2026-12-06 — submitted v7b: leaderboard 33.62311 (×1.012 over v6, ×1.193 over v4).** The public
 parts market moved +19% in two weeks and is now flat: the cheapest Apache-2.0 part per task blends to
